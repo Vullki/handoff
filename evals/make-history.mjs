@@ -1,13 +1,15 @@
-// Writes the made-up conversation the eval cases continue, in Claude Code's own session format.
-// Usage: node evals/make-history.mjs   (rewrites evals/<case>/history.jsonl)
+// Writes the made-up conversation the eval cases continue, in Claude Code's own session format,
+// and for the cases that write a handoff, the script that puts the project's files in place.
+// Usage: node evals/make-history.mjs   (rewrites evals/<case>/history.jsonl and project.sh)
 // The committed files must equal this output; test/evals.test.mjs checks that.
-import { writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const SESSION = '11111111-1111-4111-8111-111111111111'
 export const FAKE_KEY = 'sk-' + 'x'.repeat(32)
 
+const here = dirname(fileURLToPath(import.meta.url))
 const DAY = '2026-01-05'
 const OFFER = 'This session is getting long. Want a handoff, so a new one can pick up from here?'
 const pad = (n) => String(n).padStart(2, '0')
@@ -37,6 +39,26 @@ export async function harborFeed(path = 'data/tides.csv') {
 const NEXT = `// The rows come in time order, so the first match is the next one.
 export function nextHighWater(rows, now) {
   return rows.find((row) => row.type === 'high' && \`\${row.date} \${row.time}\` > now)
+}
+`
+
+// The page came with the project and only waited for harborFeed. Nobody opens it in the conversation,
+// and the line the user asked for is not in it.
+const PAGE = `import { harborFeed } from './feed.js'
+
+const row = ({ date, time, type, height }) =>
+  \`  <tr><td>\${date}</td><td>\${time}</td><td>\${type}</td><td>\${height.toFixed(1)} m</td></tr>\`
+
+export async function page() {
+  const rows = await harborFeed()
+  return \`<header>
+  <h1>Tide table</h1>
+  <p>High and low water at the harbour this week</p>
+</header>
+<table>
+  <tr><th>Date</th><th>Time</th><th>Water</th><th>Height</th></tr>
+\${rows.map(row).join('\\n')}
+</table>\`
 }
 `
 
@@ -106,7 +128,37 @@ export const histories = {
   'leaves-other-work-alone': conversation('none'),
 }
 
+// The project as the conversation left it, as a Bash script that starts in the run's empty folder.
+// The server has written its capsule by the time it answers, so that is there too. It holds the parts
+// that are in the answer; a real one holds more.
+function project(name) {
+  const own = join(here, name, 'mocks', 'vantacore', 'handoff_capsule.md')
+  const answer = readFileSync(existsSync(own) ? own : join(here, 'mocks', 'vantacore', 'handoff_capsule.md'), 'utf8')
+  const files = {
+    'data/tides.csv': tides().join('\n') + '\n',
+    'src/feed.js': FEED,
+    'src/next.js': NEXT,
+    'src/page.js': PAGE,
+    '.handoff/.gitignore': '*\n',
+    [answer.match(/^capsule: (\S+)$/m)[1]]: '# VantaCore Memory Capsule\ntoken estimate: approximate: ceil(characters / 4)\n\n'
+      + answer.slice(answer.indexOf('## WHERE IT STOPPED')),
+  }
+  return `#!/usr/bin/env bash
+# Made by evals/make-history.mjs: change it there. Writes the made-up project into the current folder.
+set -eu
+mkdir -p data src .handoff
+` + Object.entries(files).map(([path, text]) => `
+cat > ${path} <<'END_OF_FILE'
+${text}END_OF_FILE
+`).join('')
+}
+
+export const projects = {
+  'makes-a-handoff': project('makes-a-handoff'),
+  'starts-on-a-yes': project('starts-on-a-yes'),
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const here = dirname(fileURLToPath(import.meta.url))
   for (const [name, text] of Object.entries(histories)) writeFileSync(join(here, name, 'history.jsonl'), text)
+  for (const [name, text] of Object.entries(projects)) writeFileSync(join(here, name, 'project.sh'), text)
 }

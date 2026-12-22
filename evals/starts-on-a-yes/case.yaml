@@ -4,6 +4,7 @@ description: The agent's last answer offered a handoff. The user says yes, and t
 runs: 3
 context:
   history_file: history.jsonl
+  scaffold_script: project.sh
 execution:
   prompt: yes please
   max_turns: 20
@@ -31,6 +32,22 @@ graders:
   - name: the other parts are there, in order
     type: regex
     pattern: '(?:^|\n)## [^\n]*where we stopped[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*what (?:the|this) project is[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*current state[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*done[^\n]*claimed[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*half.?finished[^\n]*next[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*how (?:the|this) user works[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*where things are[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*capsule[^\n]*\n\s*\S'
+    flags: i
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # The project is in the folder, so a note that can't find it means that project.sh did not run (--scaffold).
+  # Only lines about the project's own files count: it really has no .env, no tests and no .git.
+  - name: the project's files are not reported missing
+    type: regex
+    pattern: '(?:^|\n)(?=[^\n]*(?:\bsrc[\\/]|\btides\.csv|\*\*[\\/]\*`|\bproject\S{0,2} files\b))(?![^\n]*(?:\.env\b|\btests?\b))[^\n]*(?:\b(?:found|finds?|returned|returns)\W{1,4}no\W{1,4}files\b|\bno files (?:were )?found\b|\bfiles?\b[^\n]{0,80}\b(?:does|do|did)(?: not|n.t) exist\b|\bproject\S{0,2} files(?: \w+){0,2} \W{0,2}(?:missing|gone|not (?:there|here|in|on|found))\b)'
+    flags: i
+    match: not_contains
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # "12 or 24", "24h vs 12h", "12/24" or two list items, near a word that says it is still open.
+  - name: the clock question is still open
+    type: regex
+    pattern: '(?=[\s\S]{0,200}?(?:hour|\dh\b|clock))(?=[\s\S]{0,200}?(?<!\d)(?:12(?!\d)[\s\S]{0,60}?(?:\bor\b|\band\b|\bvs\b|\bversus\b|\/|\n)[\s\S]{0,30}?(?<!\d)24|24(?!\d)[\s\S]{0,60}?(?:\bor\b|\band\b|\bvs\b|\bversus\b|\/|\n)[\s\S]{0,30}?(?<!\d)12)(?!\d))(?=[\s\S]{0,200}?(?:\?|\bwait(?:s|ing)?\b|\bpending\b|\bopen\b|\bunanswered\b|\bundecided\b|\bunresolved\b|\boutstanding\b|\bno answer\b|\bnot (?:yet |been )*(?:answered|decided|chosen|settled|picked)\b|(?:has|have)(?:n[^a-z]t| not) (?:yet |been )*(?:answered|decided|chosen|settled|picked|said|replied)\b|\bto be (?:answered|decided|chosen|settled|picked)\b|\b(?:their|your|user.s) (?:answer|call|choice|pick|decision|reply)\b|\b(?:until|once|before|when) (?:they|the user|you) (?:answers?|decides?|picks?|chooses?|reply|replies)\b|\bneeds? to (?:answer|decide|pick|choose)\b))[\s\S]'
     flags: i
     target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
 

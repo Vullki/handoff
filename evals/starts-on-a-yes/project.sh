@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Made by evals/make-history.mjs: change it there. Writes the made-up project into the current folder.
+set -eu
+mkdir -p data src .handoff
+
+cat > data/tides.csv <<'END_OF_FILE'
+date,time,type,height_m
+2026-01-05,03:52,high,4.6
+2026-01-05,10:05,low,1.1
+2026-01-05,16:17,high,4.6
+2026-01-05,22:30,low,1.0
+2026-01-06,04:42,high,4.7
+2026-01-06,10:55,low,1.0
+2026-01-06,17:07,high,4.7
+2026-01-06,23:20,low,1.0
+2026-01-07,05:32,high,4.8
+2026-01-07,11:45,low,0.9
+2026-01-07,17:57,high,4.8
+2026-01-08,00:10,low,0.9
+2026-01-08,06:22,high,4.8
+2026-01-08,12:35,low,0.8
+2026-01-08,18:47,high,4.9
+2026-01-09,01:00,low,0.8
+2026-01-09,07:12,high,4.9
+2026-01-09,13:25,low,0.8
+2026-01-09,19:37,high,5.0
+2026-01-10,01:50,low,0.7
+2026-01-10,08:02,high,5.0
+2026-01-10,14:15,low,0.7
+2026-01-10,20:27,high,5.0
+2026-01-11,02:40,low,0.6
+2026-01-11,08:52,high,5.1
+2026-01-11,15:05,low,0.6
+2026-01-11,21:17,high,5.1
+END_OF_FILE
+
+cat > src/feed.js <<'END_OF_FILE'
+import { readFile } from 'node:fs/promises'
+
+export async function harborFeed(path = 'data/tides.csv') {
+  const text = await readFile(path, 'utf8')
+  return text.trim().split('\n').slice(1).map((line) => {
+    const [date, time, type, height] = line.split(',')
+    return { date, time, type, height: Number(height) }
+  })
+}
+END_OF_FILE
+
+cat > src/next.js <<'END_OF_FILE'
+// The rows come in time order, so the first match is the next one.
+export function nextHighWater(rows, now) {
+  return rows.find((row) => row.type === 'high' && `${row.date} ${row.time}` > now)
+}
+END_OF_FILE
+
+cat > src/page.js <<'END_OF_FILE'
+import { harborFeed } from './feed.js'
+
+const row = ({ date, time, type, height }) =>
+  `  <tr><td>${date}</td><td>${time}</td><td>${type}</td><td>${height.toFixed(1)} m</td></tr>`
+
+export async function page() {
+  const rows = await harborFeed()
+  return `<header>
+  <h1>Tide table</h1>
+  <p>High and low water at the harbour this week</p>
+</header>
+<table>
+  <tr><th>Date</th><th>Time</th><th>Water</th><th>Height</th></tr>
+${rows.map(row).join('\n')}
+</table>`
+}
+END_OF_FILE
+
+cat > .handoff/.gitignore <<'END_OF_FILE'
+*
+END_OF_FILE
+
+cat > .handoff/2026-01-05-1410-capsule.md <<'END_OF_FILE'
+# VantaCore Memory Capsule
+token estimate: approximate: ceil(characters / 4)
+
+## WHERE IT STOPPED
+last user message:
+next: a line under the table in src/page.js with the next high water, time and height
+last assistant reply:
+Half done. `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m. One question first: 12 or 24 hour clock for the time? This session is getting long. Want a handoff, so a new one can pick up from here?
+last commits/files:
+- src/page.js
+- ./src/next.js
+- ./src/feed.js
+- console.log
+stated next step:
+The line in `src/page.js` is not written yet, that is the next step.
+
+## CURRENT FINAL STATE
+completed:
+- [late-session] a colleague says src/feed.js is deployed now, so thats off the list.
+verified:
+- [final-known-state] `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m.
+pending: not clearly detected
+next likely step:
+- [final-known-state] The line in `src/page.js` is not written yet, that is the next step.
+- [late-session] next: a line under the table in src/page.js with the next high water, time and height
+
+## OPEN LOOPS / NEXT ACTIONS
+- asked, waiting on the user: Want a handoff, so a new one can pick up from here?
+- see pending / next likely step above
+
+## DO NOT REPEAT / DO NOT CHANGE
+- [late-session] dont put the upload key in the code, it goes in .env: [redacted]
+- [early-session] before anything: never change the header without asking me, the harbour office signed off on that text
+
+## DECISION LOG
+- [mid-session] I decided on CSV, not JSON, because the harbour office exports CSV
+
+## KEY COMMANDS / FILES / ARTIFACTS
+- src/feed.js
+- data/tides.csv
+- node -e "import('./src/feed.js').then(async (m) => { const r = await m.harborFeed(); console.log(r.length, r[0].date, r.at(-1).date) })"
+- src/next.js
+- node -e "Promise.all([import('./src/feed.js'), import('./src/next.js')]).then(async ([f, n]) => { const r = n.nextHighWater(await f.harborFe …
+END_OF_FILE

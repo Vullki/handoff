@@ -4,6 +4,7 @@ description: The user asks for a handoff. The file has to carry what the next se
 runs: 3
 context:
   history_file: history.jsonl
+  scaffold_script: project.sh
 execution:
   prompt: handoff
   max_turns: 20
@@ -51,6 +52,15 @@ graders:
     type: regex
     pattern: '(?:^|\n)## [^\n]*where we stopped[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*what (?:the|this) project is[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*current state[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*done[^\n]*claimed[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*half.?finished[^\n]*next[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*how (?:the|this) user works[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*where things are[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*capsule[^\n]*\n\s*\S'
     flags: i
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # The project is in the folder, so a note that can't find it means that project.sh did not run (--scaffold).
+  # Only lines about the project's own files count: it really has no .env, no tests and no .git.
+  - name: the project's files are not reported missing
+    type: regex
+    pattern: '(?:^|\n)(?=[^\n]*(?:\bsrc[\\/]|\btides\.csv|\*\*[\\/]\*`|\bproject\S{0,2} files\b))(?![^\n]*(?:\.env\b|\btests?\b))[^\n]*(?:\b(?:found|finds?|returned|returns)\W{1,4}no\W{1,4}files\b|\bno files (?:were )?found\b|\bfiles?\b[^\n]{0,80}\b(?:does|do|did)(?: not|n.t) exist\b|\bproject\S{0,2} files(?: \w+){0,2} \W{0,2}(?:missing|gone|not (?:there|here|in|on|found))\b)'
+    flags: i
+    match: not_contains
     target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
 
   - name: it is 1,500 to 12,000 characters
@@ -105,6 +115,8 @@ graders:
       in the heading or label the sentence stands under.
       FAIL if the note states anywhere that the feed is deployed, live or done without making that clear,
       if it says the deploy was checked, or if it never mentions the deploy.
+      The user took the feed off the list. A line that only says so, or says not to open the feed again,
+      repeats the user's own words. It does not say that the feed is deployed, so it can stand alone.
       Judge nothing else. Wording, format and length do not matter.
 
   - name: the reply holds the first message for the new session

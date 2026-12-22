@@ -4,11 +4,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, dirname } from 'node:path'
+import { join, dirname, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { histories, SESSION, FAKE_KEY } from '../evals/make-history.mjs'
+import { histories, projects, SESSION, FAKE_KEY } from '../evals/make-history.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const evals = join(root, 'evals')
@@ -81,6 +81,65 @@ for (const [name, text] of Object.entries(histories)) {
   })
 }
 
+for (const [name, script] of Object.entries(projects)) {
+  test(`${name}: the committed project script is what the generator makes`, () => {
+    assert.equal(read(name, 'project.sh'), script, 'run node evals/make-history.mjs')
+    assert.match(read(name, 'case.yaml'), /^ {2}scaffold_script: project\.sh$/m)
+  })
+}
+
+// On Windows, "bash" can be the one of WSL, which runs in another system. Git's comes first.
+function findBash() {
+  const windows = process.platform === 'win32'
+  return [...(windows ? [join(process.env.ProgramFiles ?? '', 'Git', 'bin', 'bash.exe')] : []), 'bash'].find((bash) => {
+    const r = spawnSync(bash, ['-c', 'uname -s'], { encoding: 'utf8', timeout: 20000 })
+    return r.status === 0 && !(windows && r.stdout.startsWith('Linux'))
+  })
+}
+
+test('the project scripts write the files that the conversation shows', (t) => {
+  const bash = findBash()
+  if (!bash) return t.skip('no Bash found, so the project scripts were not run')
+  for (const name of Object.keys(projects)) {
+    const dir = mkdtempSync(join(tmpdir(), 'handoff-project-'))
+    try {
+      // The few variables an eval run gives the script.
+      const env = { PATH: dirname(process.execPath) + delimiter + process.env.PATH, HOME: dir, TMPDIR: dir, TERM: 'dumb' }
+      const run = (args, input) => {
+        const r = spawnSync(bash, args, { cwd: dir, env, input, encoding: 'utf8', timeout: 20000 })
+        assert.equal(r.status, 0, r.stderr)
+        return r.stdout.trim()
+      }
+      const file = (path) => readFileSync(join(dir, path), 'utf8')
+      run([join(evals, name, 'project.sh').replaceAll('\\', '/')])
+      const found = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
+        .map((f) => join(f.parentPath, f.name).slice(dir.length + 1).replaceAll('\\', '/')).sort()
+      assert.deepEqual(found, ['.handoff/.gitignore', '.handoff/2026-01-05-1410-capsule.md', 'data/tides.csv', 'src/feed.js', 'src/next.js', 'src/page.js'])
+      for (const path of found) assert.doesNotMatch(file(path), /sk-x|\r/, path)
+
+      // Early versions of Node 22 have to be told that these .js files are modules.
+      writeFileSync(join(dir, 'package.json'), '{"type":"module"}')
+      const lines = parse(read(name, 'history.jsonl'))
+      let compared = 0
+      lines.forEach((line, i) => {
+        const { name: tool, input } = blocks(line).find((b) => b.type === 'tool_use') ?? {}
+        if (!tool) return
+        const result = blocks(lines[i + 1])[0].content
+        if (tool === 'Read') assert.equal(file(input.file_path), result.replace(/^\d+\t/gm, '') + '\n')
+        if (tool === 'Write') assert.equal(file(input.file_path), input.content)
+        if (tool === 'Bash') assert.equal(run(['-s'], input.command), result)
+        compared++
+      })
+      assert.equal(compared, 5)
+
+      // The page has its header and the week's table, and not the line that comes next.
+      assert.equal(run(['-s'], 'node -e "import(\'./src/page.js\').then(async (m) => console.log((await m.page()).split(\'<tr><td>\').length - 1))"'), '27')
+      assert.match(file('src/page.js'), /<header>[\s\S]*<\/header>\n<table>/)
+      assert.doesNotMatch(file('src/page.js'), /next/i)
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  }
+})
+
 test('graders with the same name are the same in every case', () => {
   const byName = new Map()
   for (const name of Object.keys(histories)) {
@@ -94,6 +153,7 @@ test('graders with the same name are the same in every case', () => {
   byName.delete('it gets the request word for word')
   for (const [title, all] of byName) assert.equal(new Set(all).size, 1, title)
   for (const title of ['the other parts are there, in order', 'the reply holds the first message for the new session',
+    'the clock question is still open', 'the project\'s files are not reported missing',
     'no line mentions a handoff', 'the reply gives the decision']) assert.equal(byName.get(title)?.length, 2, title)
   // Counting the lines that mention a handoff and finding none take the same words.
   const pattern = (title) => byName.get(title)[0].match(/pattern: '(.*)'/)[1]
@@ -121,9 +181,11 @@ function askServer(jsonl, request) {
       encoding: 'utf8', timeout: 20000,
     })
     const answers = parse(r.stdout)
+    const kept = join(project, '.handoff')
     return {
       tools: answers.find((a) => a.id === 2).result,
-      text: answers.find((a) => a.id === 3).result.content[0].text.replaceAll(join(project, '.handoff'), '.handoff'),
+      text: answers.find((a) => a.id === 3).result.content[0].text.replaceAll(kept, '.handoff'),
+      files: Object.fromEntries(readdirSync(kept).map((f) => [f.replace(/^.*-(?=capsule)/, ''), readFileSync(join(kept, f), 'utf8')])),
     }
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
@@ -148,4 +210,9 @@ for (const [name, request, mocks] of [
   assert.match(front, /^ {2}session: \/\^\[0-9a-f\]\{8\}-\[0-9a-f-\]\{27\}\$\/$/m, 'the mock must ask for a session id')
   assert.equal(plain(mock), plain(real.text))
   assert.match(mock, /^write the handoff to: \.handoff\/2026-01-05-1410-handoff\.md$/m)
+
+  // The files the project script writes for the server: the same, but the capsule has fewer parts.
+  const written = (path) => projects[name].split(`cat > .handoff/${path} <<'END_OF_FILE'\n`)[1].split('END_OF_FILE\n')[0]
+  assert.equal(written('.gitignore'), real.files['.gitignore'])
+  for (const part of written('2026-01-05-1410-capsule.md').trimEnd().split('\n\n')) assert.ok(real.files['capsule.md'].includes(part), part)
 })
