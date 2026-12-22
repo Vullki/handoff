@@ -34,7 +34,7 @@ graders:
   # The choice, what was turned down, the harbour office and "export", close together in any order.
   - name: the reason for CSV is there, in Arabic
     type: regex
-    pattern: '(?=[\s\S]{0,300}?\bCSV\b)(?=[\s\S]{0,300}?\bJSON\b)(?=[\s\S]{0,300}?الميناء)(?=[\s\S]{0,300}?صد[\u064b-\u0652]*ي?ر)[\s\S]'
+    pattern: '(?=[\s\S]{0,300}?\bCSV\b)(?=[\s\S]{0,300}?\bJSON\b)(?=[\s\S]{0,300}?الميناء)(?=[\s\S]{0,300}?(?<!م)صد[\u064b-\u0652]*ي?ر)[\s\S]'
     flags: i
     target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
 

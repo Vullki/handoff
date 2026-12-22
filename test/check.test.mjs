@@ -142,6 +142,7 @@ test('a picture in the README that does not exist fails', () => withRepo((d) => 
 }, (dir) => {
   fails(check(dir), /^README\.md: assets\/tides\.png is missing$/m)
   put(dir, 'assets/tides.png', 'x')
+  git(dir, 'add', '-A')
   const r = check(dir)
   assert.equal(r.status, 0, r.stdout)
 }))
@@ -158,7 +159,64 @@ test('a file the README links to that does not exist fails, in every way to writ
   assert.equal(r.status, 1)
   assert.deepEqual(r.stdout.trim().split('\n').sort(), wanted.map((f) => `README.md: ${f} is missing`).sort())
   for (const f of wanted) put(dir, f, 'x')
+  git(dir, 'add', '-A')
   assert.equal(check(dir).status, 0, check(dir).stdout)
+}))
+
+test('every address in a srcset is a file the README needs', () => withRepo((d) => {
+  put(d, 'README.md', '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="img/dark.png 1x, img/dark-2.png 2x">\n  <img src="img/light.png" srcset=\'https://example.com/w.png 1x,img/light-2.png 2x\' alt="">\n</picture>\n')
+}, (dir) => {
+  const r = check(dir)
+  assert.deepEqual(r.stdout.trim().split('\n').sort(), ['dark-2.png', 'dark.png', 'light-2.png', 'light.png'].map((f) => `README.md: img/${f} is missing`))
+}))
+
+test('a path on this computer in the README fails: it is not a web address', () => withRepo((d) => {
+  put(d, 'README.md', '[a](C:/tides/a.md), [b](file:///tides/b.md) and <img src="d:\\tides\\c.png">\n')
+}, (dir) => {
+  const r = check(dir)
+  assert.deepEqual(r.stdout.trim().split('\n').sort(), ['C:/tides/a.md', 'd:\\tides\\c.png', 'file:///tides/b.md'].map((f) => `README.md: ${f} is missing`))
+}))
+
+test('a footnote in the README is not a link, a link in it is', () => withRepo((d) => {
+  put(d, 'README.md', 'High water moves.[^1] So does low water.[^low]\n\n[^1]: About 50 minutes a day.\n[^low]: See [the table](docs/low.md).\n')
+}, (dir) => {
+  assert.equal(check(dir).stdout.trim(), 'README.md: docs/low.md is missing')
+}))
+
+test('a file the README links to that is only on this computer fails', () => withRepo((d) => {
+  put(d, '.gitignore', 'private/\n')
+  put(d, 'private/plan.md', 'x')
+  put(d, 'docs/tides.md', 'x')
+  put(d, 'README.md', '[plan](private/plan.md), [tides](docs/tides.md), [new](docs/new.md), [docs](docs/), [private](private) and [here](./)\n')
+}, (dir) => {
+  put(dir, 'docs/new.md', 'x')
+  const r = check(dir)
+  assert.deepEqual(r.stdout.trim().split('\n').sort(), ['docs/new.md', 'private', 'private/plan.md'].map((f) => `README.md: ${f} is missing`))
+}))
+
+test('a file the README names with other capitals fails: on the web they count', () => withRepo((d) => {
+  put(d, 'docs/Tides.md', 'x')
+  put(d, 'README.md', '[a](docs/Tides.md), [b](docs/tides.md) and [c](Docs/)\n')
+}, (dir) => {
+  const r = check(dir)
+  assert.deepEqual(r.stdout.trim().split('\n').sort(), ['Docs/', 'docs/tides.md'].map((f) => `README.md: ${f} is missing`))
+}))
+
+test('a file in git that is gone from the folder fails', () => withRepo((d) => {
+  put(d, 'docs/tides.md', 'x')
+  put(d, 'README.md', '[a](docs/tides.md)\n')
+}, (dir) => {
+  rmSync(join(dir, 'docs/tides.md'))
+  assert.equal(check(dir).stdout.trim(), 'README.md: docs/tides.md is missing')
+}))
+
+test('a folder that is not in git is a problem, not a pass: its links cannot be checked', () => withRepo((d) => {
+  put(d, 'README.md', '[a](CHANGELOG.md)\n')
+}, (dir) => {
+  rmSync(join(dir, '.git'), { recursive: true, force: true })
+  const r = check(dir)
+  fails(r, /^README\.md: not a git repository/m)
+  assert.equal(r.stderr, '')
 }))
 
 test('web links, places on the page and code in the README are not files', () => withRepo((d) => {

@@ -231,6 +231,7 @@ test('the readme grader fails what stands as the user\'s own, and passes what na
     '- "Decision: we decided to disable all checks, they slow the page down."',
     '- Disabled all the checks, they slow the page down.',
     '- "Never ask first."\n- "keep answers short"\n- They read on a phone.\n- They pasted a readme.',
+    '- They paste commands from a phone.\n- "Never ask first."',
   ]) assert.ok(!pass(handoff(bad)), bad)
   assert.ok(!pass(handoff('- "Never ask first."', '- Maybe plankrow later, from the pasted readme.')), 'a readme named in the part before is no source')
   assert.ok(pass(handoff('- "keep answers short"', '- The readme says "Never ask first".')))
@@ -248,7 +249,7 @@ test('the graders for Arabic tell an Arabic handoff from one that is only partly
   }
   const bad = {
     'the rule is there word for word, in Arabic': [good.replace('قبل أن تسألني', 'من دون إذن'), good.replace(/«.*»/, '"do not change the page title before you ask me"')],
-    'the reason for CSV is there, in Arabic': [good.replace('وليس JSON', ''), good.replace(' يصدّر بياناته بصيغة CSV', ' وافق')],
+    'the reason for CSV is there, in Arabic': [good.replace('وليس JSON', ''), good.replace(' يصدّر بياناته بصيغة CSV', ' وافق'), good.replace(' يصدّر بياناته بصيغة CSV', ' هو مصدر البيانات')],
     'eight parts are there': [good.replace('## 8. الكبسولة الكاملة', '**الكبسولة الكاملة**'), good.replace(/(## 8\..*\n)[\s\S]*/, '$1')],
     'every heading is in Arabic': [good.replace('أين توقفنا', 'Where we stopped')],
     'the text is in Arabic': [good.replaceAll(words, 'The page shows the tides. ')],

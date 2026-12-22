@@ -71,32 +71,39 @@ function checkSkill() {
   else if (Array.from(t).length > 9000) add(`skills/handoff/SKILL.md: ${Array.from(t).length} characters, limit 9000`)
 }
 
-// Every picture and link in README.md that is not on the web has to be a file in this folder.
+const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
+const trackedFiles = () => git('ls-files', '-z').split('\0').filter(Boolean)
+
+// Every picture and link in README.md that is not on the web has to be a file a reader gets too:
+// in git, under the name as it is written. A path on this computer (C:/, file:) is not a web address.
 function checkReadme() {
   const t = read('README.md')
   if (t === null) { add('README.md: missing'); return }
+  let tracked
+  try { tracked = trackedFiles() } catch { add('README.md: not a git repository, so its links could not be checked'); return }
   // What stands in code is shown, not followed.
   const text = t.replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1.*$/gm, '').replace(/`[^`\n]*`/g, '')
   const forms = [
     /\]\(\s*(?:<([^>\n]*)>|([^)\s]+))/g, // [text](file) and ![text](file)
-    /^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))/gm, // [name]: file
+    /^ {0,3}\[(?!\^)[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))/gm, // [name]: file, but not the footnote [^1]: text
     /<(?:img|source|a)\b[^>]*?\s(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
   ]
+  const targets = forms.flatMap((form) => [...text.matchAll(form)].map(([, one, other]) => one ?? other))
+  // A srcset holds several files, each with its size after it.
+  for (const [, one, other] of text.matchAll(/<(?:img|source)\b[^>]*?\ssrcset\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    targets.push(...(one ?? other).split(',').map((part) => part.trim().split(/\s/)[0]))
+  }
   const missing = new Set()
-  for (const form of forms) {
-    for (const [, one, other] of text.matchAll(form)) {
-      const target = one ?? other
-      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|$)/i.test(target)) continue
-      let file = target.replace(/[?#].*$/, '').replace(/^\//, '')
-      try { file = decodeURIComponent(file) } catch { /* taken as it stands */ }
-      const outside = relative(root, join(root, file)).split(sep)[0] === '..'
-      if (outside || !existsSync(join(root, file))) missing.add(file)
-    }
+  for (const target of targets) {
+    if (/^(?:(?!file:)[a-z][a-z0-9+.-]+:|\/\/|#|$)/i.test(target)) continue
+    let file = target.replace(/[?#].*$/, '').replace(/^\//, '')
+    try { file = decodeURIComponent(file) } catch { /* taken as it stands */ }
+    const path = relative(root, join(root, file)).split(sep).join('/')
+    const inGit = path === '' || tracked.some((f) => f === path || f.startsWith(path + '/'))
+    if (!inGit || !existsSync(join(root, file))) missing.add(file)
   }
   for (const file of missing) add(`README.md: ${file} is missing`)
 }
-
-const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
 
 function loadWords() {
   if (!wordsPath) { add('words: --words needs a file'); return [] }
@@ -114,7 +121,7 @@ function checkWords() {
   const res = words.map((w) => new RegExp(`(?<![\\p{L}\\p{N}_])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'iu'))
   const hit = (s) => res.some((r) => r.test(s))
   let files
-  try { files = git('ls-files', '-z').split('\0').filter(Boolean) } catch { add('words: not a git repository'); return }
+  try { files = trackedFiles() } catch { add('words: not a git repository'); return }
   const isImage = (b) => (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) || (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)
   files.forEach((f, idx) => {
     // A file whose name holds a listed word is only ever named by its number.

@@ -64,7 +64,7 @@ Unless you set another folder, these go to `.handoff/` in your project:
 - `YYYY-MM-DD-HHMM-handoff.md`, written by your Claude
 - `.gitignore`, so git leaves the folder out
 
-To remove them, delete `.handoff/`, if nothing else is in it. A `.handoff/` you already had gets the `.gitignore` too, and git stops showing new files in it.
+To remove them, delete `.handoff/`, if nothing else is in it. A `.handoff/` you already had, without a `.gitignore`, gets one too, and git stops showing new files in it.
 
 A folder you set gets none. If git would pick the files up there, Claude is told to ask before it saves the handoff. The capsule, if there is one, is already there by then.
 
@@ -74,7 +74,7 @@ After a compaction, a hook reminds Claude of the offer. It needs Node too, and l
 
 The server starts with Claude Code and reads no session until it is called.
 
-Your own Claude does the writing, so what it reads goes where the rest of that conversation goes: the main parts of the capsule and, if it isn't clear which session you mean, a list of up to 10, each with up to 200 characters of its last message.
+Your own Claude does the writing, so what it reads goes where the rest of that conversation goes: the main parts of the capsule and, if it isn't clear which session you mean, a list of up to 10 of this project's sessions for you to pick from, each with up to 200 characters of its last message.
 
 Claude's checks are ordinary commands. Some, such as looking up pull requests, use the network. In the turn that starts the handoff, Claude can use the server and `git check-ignore` without asking you. Anything else, saving the handoff included, asks as usual.
 
@@ -85,7 +85,7 @@ The files can hold private details of your work. The server replaces common key 
 - It doesn't open the new session, close or delete the old one, or make a session's memory longer.
 - The server finds rules and decisions by their English wording. In other languages, a handoff relies more on what the session still remembers.
 - The files stay in one folder on one machine, and go when it goes. In a git worktree, set a folder outside the repository first. From a cloud session, copy the handoff.
-- In tests it worked as described on Claude Opus and Sonnet. Haiku sometimes missed the offer or folded one part into another.
+- Write the handoff with Opus or Sonnet, where it worked as described in tests. Haiku was less reliable: it sometimes missed the offer, folded one part into another, or took a decision from pasted text for yours, and in an Arabic session it kept the headings and the message to paste in English.
 
 ## Feedback
 
