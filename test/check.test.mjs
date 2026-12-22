@@ -4,7 +4,7 @@ import { spawnSync, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, dirname } from 'node:path'
+import { basename, join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'check.mjs')
@@ -135,6 +135,49 @@ test('SKILL.md of exactly 9,000 characters passes', () => withRepo(() => {}, (di
 test('the limit counts characters, not bytes', () => withRepo(() => {}, (dir) => {
   put(dir, 'skills/handoff/SKILL.md', 'é'.repeat(5000))
   assert.equal(check(dir).status, 0)
+}))
+
+test('a picture in the README that does not exist fails', () => withRepo((d) => {
+  put(d, 'README.md', '![Tides, high and low](assets/tides.png)\n\nTide table app notes.\n')
+}, (dir) => {
+  fails(check(dir), /^README\.md: assets\/tides\.png is missing$/m)
+  put(dir, 'assets/tides.png', 'x')
+  const r = check(dir)
+  assert.equal(r.status, 0, r.stdout)
+}))
+
+test('a file the README links to that does not exist fails, in every way to write a link', () => withRepo((d) => {
+  put(d, 'README.md', [
+    '[one](docs/one.md)', '[![badge](img/two.svg)](docs/three.md#top)', '[four](<docs/four five.md> "a title")',
+    '[six](docs/six%20seven.md?plain=1)', '[eight][ref]', '<img src="img/nine.png" alt="">', '<a href=\'docs/ten.md\'>ten</a>', '[eleven](/docs/eleven.md)',
+    '', '[ref]: docs/eight.md',
+  ].join('\n') + '\n')
+}, (dir) => {
+  const wanted = ['docs/one.md', 'img/two.svg', 'docs/three.md', 'docs/four five.md', 'docs/six seven.md', 'docs/eight.md', 'img/nine.png', 'docs/ten.md', 'docs/eleven.md']
+  const r = check(dir)
+  assert.equal(r.status, 1)
+  assert.deepEqual(r.stdout.trim().split('\n').sort(), wanted.map((f) => `README.md: ${f} is missing`).sort())
+  for (const f of wanted) put(dir, f, 'x')
+  assert.equal(check(dir).status, 0, check(dir).stdout)
+}))
+
+test('web links, places on the page and code in the README are not files', () => withRepo((d) => {
+  put(d, 'README.md', 'See [a](https://example.com/a.png), [b](#limits), [c](mailto:tides@example.com) and [d](//example.com/d).\n\nWrite `[e](no/e.md)`.\n\n```text\n[f](no/f.md)\n```\n')
+}, (dir) => {
+  const r = check(dir)
+  assert.equal(r.status, 0, r.stdout)
+}))
+
+test('a link in the README to a file outside the repository fails: a reader does not have it', () => withRepo((d) => {
+  put(d, 'README.md', `[up](../${basename(d)}/CHANGELOG.md) and [away](../)\n`)
+}, (dir) => {
+  const r = check(dir)
+  assert.equal(r.stdout.trim(), 'README.md: ../ is missing')
+}))
+
+test('a missing README is reported', () => withRepo(() => {}, (dir) => {
+  rmSync(join(dir, 'README.md'))
+  fails(check(dir), /README\.md/)
 }))
 
 test('--words: a word in a tracked file fails and is not printed', () => withRepo((d) => put(d, 'notes/a.txt', 'one\nthe Harborlight tide\n'), (dir) => {

@@ -3,7 +3,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { join, dirname, resolve } from 'node:path'
+import { join, dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const args = process.argv.slice(2)
@@ -71,6 +71,31 @@ function checkSkill() {
   else if (Array.from(t).length > 9000) add(`skills/handoff/SKILL.md: ${Array.from(t).length} characters, limit 9000`)
 }
 
+// Every picture and link in README.md that is not on the web has to be a file in this folder.
+function checkReadme() {
+  const t = read('README.md')
+  if (t === null) { add('README.md: missing'); return }
+  // What stands in code is shown, not followed.
+  const text = t.replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1.*$/gm, '').replace(/`[^`\n]*`/g, '')
+  const forms = [
+    /\]\(\s*(?:<([^>\n]*)>|([^)\s]+))/g, // [text](file) and ![text](file)
+    /^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))/gm, // [name]: file
+    /<(?:img|source|a)\b[^>]*?\s(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+  ]
+  const missing = new Set()
+  for (const form of forms) {
+    for (const [, one, other] of text.matchAll(form)) {
+      const target = one ?? other
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|$)/i.test(target)) continue
+      let file = target.replace(/[?#].*$/, '').replace(/^\//, '')
+      try { file = decodeURIComponent(file) } catch { /* taken as it stands */ }
+      const outside = relative(root, join(root, file)).split(sep)[0] === '..'
+      if (outside || !existsSync(join(root, file))) missing.add(file)
+    }
+  }
+  for (const file of missing) add(`README.md: ${file} is missing`)
+}
+
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
 
 function loadWords() {
@@ -118,6 +143,7 @@ function checkWords() {
 checkServer()
 checkVersions()
 checkSkill()
+checkReadme()
 if (wordsGiven) checkWords()
 
 if (problems.length) {
