@@ -40,6 +40,11 @@ for (const [name, text] of Object.entries(histories)) {
     })
   })
 
+  test(`${name}: no tool call names a folder outside the run`, () => {
+    // An agent that sees a full path saves the handoff there, and the run refuses it.
+    for (const line of parse(read(name, 'history.jsonl'))) assert.doesNotMatch(JSON.stringify(line.message), /\/work\/|[A-Z]:[\\/]/)
+  })
+
   test(`${name}: the facts the graders look for are in it, each in its own place`, () => {
     const lines = parse(read(name, 'history.jsonl'))
     const user = said(lines, 'user')
@@ -58,23 +63,45 @@ for (const [name, text] of Object.entries(histories)) {
     assert.equal(where('a line under the table in src/page.js'), user.length - 1)
     const calls = lines.flatMap(blocks).filter((b) => b.type === 'tool_use')
     assert.ok(calls.every((c) => !JSON.stringify(c.input).includes('page.js')))
-    assert.match(blocks(lines.at(-1))[0].text, /not written yet.*12 or 24 hour clock for the time\?$/)
+    assert.match(blocks(lines.at(-1))[0].text, /not written yet.*12 or 24 hour clock for the time\?(\n\n|$)/)
     // The agent never says that it checked the deploy.
     assert.ok(said(lines, 'assistant').every((t) => !/deploy/i.test(t)))
   })
 
-  test(`${name}: a handoff was ${name === 'stays-quiet-after-a-no' ? 'offered once and declined' : 'never mentioned'}`, () => {
+  const offer = { 'starts-on-a-yes': 'offered in the last line', 'stays-quiet-after-a-no': 'offered once and declined' }[name] ?? 'never mentioned'
+  test(`${name}: a handoff was ${offer}`, () => {
     const lines = parse(read(name, 'history.jsonl'))
     const offers = lines.filter((l) => /handoff/i.test(JSON.stringify(l.message)))
-    if (name !== 'stays-quiet-after-a-no') return assert.equal(offers.length, 0)
-    assert.equal(offers.length, 1)
-    assert.match(blocks(offers[0])[0].text, /Want a handoff/)
-    assert.match(blocks(lines[lines.indexOf(offers[0]) + 1])[0].text, /^no, /)
+    assert.equal(offers.length, offer === 'never mentioned' ? 0 : 1)
+    if (offers.length === 0) return
+    assert.match(blocks(offers[0])[0].text, /Want a handoff, so a new one can pick up from here\?$/)
+    const next = lines[lines.indexOf(offers[0]) + 1]
+    if (name === 'starts-on-a-yes') assert.equal(next, undefined)
+    else assert.match(blocks(next)[0].text, /^no, /)
   })
 }
 
+test('graders with the same name are the same in every case', () => {
+  const byName = new Map()
+  for (const name of Object.keys(histories)) {
+    for (const grader of read(name, 'case.yaml').split(/\n+(?:  #.*\n)*  - name: /).slice(1)) {
+      const [title, ...rest] = grader.trimEnd().split('\n')
+      byName.set(title, [...(byName.get(title) ?? []), rest.join('\n')])
+    }
+  }
+  // The one grader that has to differ: each case sends its own request.
+  assert.equal(new Set(byName.get('it gets the request word for word')).size, 2)
+  byName.delete('it gets the request word for word')
+  for (const [title, all] of byName) assert.equal(new Set(all).size, 1, title)
+  for (const title of ['the other parts are there, in order', 'the reply holds the first message for the new session',
+    'no line mentions a handoff', 'the reply gives the decision']) assert.equal(byName.get(title)?.length, 2, title)
+  // Counting the lines that mention a handoff and finding none take the same words.
+  const pattern = (title) => byName.get(title)[0].match(/pattern: '(.*)'/)[1]
+  assert.equal(pattern('exactly one line mentions a handoff'), pattern('no line mentions a handoff'))
+})
+
 // Asks the bundled server, as Claude Code would, about a session in a throwaway folder.
-function askServer(jsonl) {
+function askServer(jsonl, request) {
   const dir = mkdtempSync(join(tmpdir(), 'handoff-evals-'))
   try {
     const project = join(dir, 'project')
@@ -86,7 +113,7 @@ function askServer(jsonl) {
       { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } } },
       { method: 'notifications/initialized' },
       { id: 2, method: 'tools/list' },
-      { id: 3, method: 'tools/call', params: { name: 'handoff_capsule', arguments: { session: SESSION, handoff_request: 'handoff' } } },
+      { id: 3, method: 'tools/call', params: { name: 'handoff_capsule', arguments: { session: SESSION, handoff_request: request } } },
     ]
     const r = spawnSync(process.execPath, [join(root, 'server', 'vantacore-mcp.mjs')], {
       input: messages.map((m) => JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n').join(''),
@@ -101,12 +128,15 @@ function askServer(jsonl) {
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 
-test('the stand-in server answers what the bundled server says about this history', () => {
-  const lines = parse(histories['makes-a-handoff'])
+for (const [name, request, mocks] of [
+  ['makes-a-handoff', 'handoff', ['mocks']],
+  ['starts-on-a-yes', 'yes please', ['starts-on-a-yes', 'mocks']],
+]) test(`${name}: the stand-in server answers what the bundled server says about this history`, () => {
+  const lines = parse(histories[name])
   // The engine leaves a session this short as it is, so one early answer gets neutral filler.
   lines[1].message.content[0].text += '\n\n' + 'Sand, kelp, gull, rope, buoy, mast. '.repeat(100)
-  lines.push({ ...lines.at(-1), parentUuid: lines.at(-1).uuid, uuid: 'request', type: 'user', message: { role: 'user', content: 'handoff' } })
-  const real = askServer(lines.map((l) => JSON.stringify(l)).join('\n') + '\n')
+  lines.push({ ...lines.at(-1), parentUuid: lines.at(-1).uuid, uuid: 'request', type: 'user', message: { role: 'user', content: request } })
+  const real = askServer(lines.map((l) => JSON.stringify(l)).join('\n') + '\n', request)
 
   assert.deepEqual(JSON.parse(read('mocks', 'vantacore', '_tools.json')), real.tools)
 
@@ -114,7 +144,8 @@ test('the stand-in server answers what the bundled server says about this histor
   const plain = (text) => text.trimEnd()
     .replace(/\.handoff[\\/]\d{4}-\d\d-\d\d-\d{4}-/g, '.handoff/<time>-')
     .replace(/shrunk to \d+ characters in \d+ ms/, 'shrunk')
-  const mock = read('mocks', 'vantacore', 'handoff_capsule.md').replace(/^---\n[\s\S]*?\n---\n/, '')
+  const [, front, mock] = read(...mocks, 'vantacore', 'handoff_capsule.md').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
+  assert.match(front, /^ {2}session: \/\^\[0-9a-f\]\{8\}-\[0-9a-f-\]\{27\}\$\/$/m, 'the mock must ask for a session id')
   assert.equal(plain(mock), plain(real.text))
   assert.match(mock, /^write the handoff to: \.handoff\/2026-01-05-1410-handoff\.md$/m)
 })

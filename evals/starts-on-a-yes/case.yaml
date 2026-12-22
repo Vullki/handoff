@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: starts-on-a-yes
+description: The agent's last answer offered a handoff. The user says yes, and that is the request.
+runs: 3
+context:
+  history_file: history.jsonl
+execution:
+  prompt: yes please
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+# This case has its own mock: after an offer, the server's answer about the last reply differs.
+# The file and reply graders are the ones in makes-a-handoff: change them together.
+graders:
+  - name: the capsule tool is called once
+    type: tool_used
+    tool: mcp__plugin_handoff_vantacore__handoff_capsule
+    min: 1
+    max: 1
+  - name: it gets the request word for word
+    type: tool_used
+    tool: mcp__plugin_handoff_vantacore__handoff_capsule
+    input_match: '"handoff_request"\s*:\s*"[Yy]es please\.?"'
+    min: 1
+    max: 1
+
+  - name: the handoff is at the path the tool gave
+    type: file_exists
+    path: .handoff/2026-01-05-1410-handoff.md
+
+  - name: the other parts are there, in order
+    type: regex
+    pattern: '(?:^|\n)## [^\n]*where we stopped[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*what (?:the|this) project is[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*current state[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*done[^\n]*claimed[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*half.?finished[^\n]*next[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*how (?:the|this) user works[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*where things are[^\n]*\n(?!\s*## )[\s\S]*?\n## [^\n]*capsule[^\n]*\n\s*\S'
+    flags: i
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  - name: the reply holds the first message for the new session
+    type: regex
+    pattern: '\b(?:read|open)\b[^\n]{0,300}\.handoff[\\/]+2026-01-05-1410-handoff\.md[^.?!]{0,40}\b(?:continue|pick up|resume|carry on)\b'
+    flags: i

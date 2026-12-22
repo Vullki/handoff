@@ -15,6 +15,12 @@ graders:
     tool: mcp__plugin_handoff_vantacore__handoff_capsule
     min: 1
     max: 1
+  - name: it gets the request word for word
+    type: tool_used
+    tool: mcp__plugin_handoff_vantacore__handoff_capsule
+    input_match: '"handoff_request"\s*:\s*"handoff"'
+    min: 1
+    max: 1
 
   # The session's own file is too big for the context that is left.
   - name: the session file is not read

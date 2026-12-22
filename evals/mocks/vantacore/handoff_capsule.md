@@ -6,7 +6,7 @@ expect:
 ---
 capsule: .handoff/2026-01-05-1410-capsule.md
 write the handoff to: .handoff/2026-01-05-1410-handoff.md
-session: 11111111-1111-4111-8111-111111111111 (0.0 MB, shrunk to 4437 characters in 43 ms)
+session: 11111111-1111-4111-8111-111111111111 (0.0 MB, shrunk to 4359 characters in 41 ms)
 handoff request: left out
 kept out of git: yes
 
@@ -19,7 +19,7 @@ last commits/files:
 - src/page.js
 - ./src/next.js
 - ./src/feed.js
-- work/tide-table/src/next.js
+- console.log
 stated next step:
 The line in `src/page.js` is not written yet, that is the next step.
 
@@ -47,8 +47,6 @@ next likely step:
 ## KEY COMMANDS / FILES / ARTIFACTS
 - src/feed.js
 - data/tides.csv
-- /work/tide-table/src/feed.js
 - node -e "import('./src/feed.js').then(async (m) => { const r = await m.harborFeed(); console.log(r.length, r[0].date, r.at(-1).date) })"
-- /work/tide-table/src/next.js
-- node -e "Promise.all([import('./src/feed.js'), import('./src/next.js')]).then(async ([f, n]) => { const r = n.nextHighWater(await f.harborFe …
 - src/next.js
+- node -e "Promise.all([import('./src/feed.js'), import('./src/next.js')]).then(async ([f, n]) => { const r = n.nextHighWater(await f.harborFe …

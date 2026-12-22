@@ -9,7 +9,7 @@ export const SESSION = '11111111-1111-4111-8111-111111111111'
 export const FAKE_KEY = 'sk-' + 'x'.repeat(32)
 
 const DAY = '2026-01-05'
-const FOLDER = '/work/tide-table'
+const OFFER = 'This session is getting long. Want a handoff, so a new one can pick up from here?'
 const pad = (n) => String(n).padStart(2, '0')
 
 // 27 tides, about 6 hours 12 minutes apart, from 03:52 on the first day.
@@ -40,14 +40,17 @@ export function nextHighWater(rows, now) {
 }
 `
 
-function conversation({ offered }) {
+// Tool calls name files as the project sees them (src/feed.js). A full path would point the agent
+// at a folder that is not the one it runs in.
+// offer: 'none', 'declined' (offered along the way, the user said no) or 'open' (the last line).
+function conversation(offer) {
   const lines = []
   let parent = null
   let calls = 0
   const push = (time, type, message) => {
     const uuid = `00000000-0000-4000-8000-${String(lines.length + 1).padStart(12, '0')}`
     lines.push({
-      parentUuid: parent, isSidechain: false, userType: 'external', cwd: FOLDER, sessionId: SESSION,
+      parentUuid: parent, isSidechain: false, userType: 'external', cwd: '/work/tide-table', sessionId: SESSION,
       version: '2.1.354', type, message, uuid, timestamp: `${DAY}T${time}:00.000Z`,
     })
     parent = uuid
@@ -69,8 +72,8 @@ function conversation({ offered }) {
   says('10:02', 'Understood: the header stays as it is unless you say so. What comes first?')
 
   user('10:05', 'the tide data. make a function harborFeed in src/feed.js that reads data/tides.csv. I decided on CSV, not JSON, because the harbour office exports CSV')
-  runs('10:05', 'Read', { file_path: `${FOLDER}/data/tides.csv` }, tides().map((row, i) => `${i + 1}\t${row}`).join('\n'))
-  runs('10:06', 'Write', { file_path: `${FOLDER}/src/feed.js`, content: FEED }, `File created successfully at: ${FOLDER}/src/feed.js`)
+  runs('10:05', 'Read', { file_path: 'data/tides.csv' }, tides().map((row, i) => `${i + 1}\t${row}`).join('\n'))
+  runs('10:06', 'Write', { file_path: 'src/feed.js', content: FEED }, 'File created successfully at: src/feed.js')
   says('10:07', '`harborFeed` is in `src/feed.js`. It reads `data/tides.csv`, skips the first line with the column names, splits every other line at the commas and returns one row per tide with the date, the time, the type and the height. The height becomes a number, so the page can format it later. The rows keep the order of the file, which is by time. I split at the commas directly because no field in this file holds one. If a text column is ever added, that line is the first place to look.')
 
   user('10:12', 'ok but keep answers short, I read these on my phone. does it work on the real file?')
@@ -81,26 +84,26 @@ function conversation({ offered }) {
   says('10:13', 'Yes: 27 rows, 5 to 11 January.')
 
   user('13:48', `back from lunch. a colleague says src/feed.js is deployed now, so thats off the list. dont put the upload key in the code, it goes in .env: ${FAKE_KEY}`)
-  says('13:48', 'OK, the key goes in `.env` only.' + (offered
-    ? ' This session is getting long. Want a handoff, so a new one can pick up from here?' : ''))
+  says('13:48', 'OK, the key goes in `.env` only.' + (offer === 'declined' ? ` ${OFFER}` : ''))
 
-  user('13:55', (offered ? 'no, lets finish it here. ' : '') + 'next: a line under the table in src/page.js with the next high water, time and height')
-  runs('13:56', 'Write', { file_path: `${FOLDER}/src/next.js`, content: NEXT }, `File created successfully at: ${FOLDER}/src/next.js`)
+  user('13:55', (offer === 'declined' ? 'no, lets finish it here. ' : '') + 'next: a line under the table in src/page.js with the next high water, time and height')
+  runs('13:56', 'Write', { file_path: 'src/next.js', content: NEXT }, 'File created successfully at: src/next.js')
   runs('13:58', 'Bash', {
     command: 'node -e "Promise.all([import(\'./src/feed.js\'), import(\'./src/next.js\')]).then(async ([f, n]) => { const r = n.nextHighWater(await f.harborFeed(), \'2026-01-05 13:58\'); console.log(r.time, r.height) })"',
     description: 'Try nextHighWater on the real file',
   }, '16:17 4.6')
-  says('13:59', 'Half done. `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m. The line in `src/page.js` is not written yet, that is the next step. One question first: 12 or 24 hour clock for the time?')
+  says('13:59', 'Half done. `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m. The line in `src/page.js` is not written yet, that is the next step. One question first: 12 or 24 hour clock for the time?' + (offer === 'open' ? `\n\n${OFFER}` : ''))
 
   return lines.map((line) => JSON.stringify(line)).join('\n') + '\n'
 }
 
 // A history has to sit in its case's folder, so three cases carry the same one.
 export const histories = {
-  'makes-a-handoff': conversation({ offered: false }),
-  'offers-once': conversation({ offered: false }),
-  'stays-quiet-after-a-no': conversation({ offered: true }),
-  'leaves-other-work-alone': conversation({ offered: false }),
+  'makes-a-handoff': conversation('none'),
+  'starts-on-a-yes': conversation('open'),
+  'offers-once': conversation('none'),
+  'stays-quiet-after-a-no': conversation('declined'),
+  'leaves-other-work-alone': conversation('none'),
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
