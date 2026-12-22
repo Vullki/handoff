@@ -1,0 +1,51 @@
+{
+  "tools": [
+    {
+      "name": "handoff_capsule",
+      "description": "Shrinks a Claude Code session file into a VantaCore capsule on this machine, saves it, and returns the parts needed to write a handoff. Use it instead of reading the session file.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "session": {
+            "description": "Session id, or the full path of a .jsonl file. Leave out to use the current session.",
+            "type": "string"
+          },
+          "handoff_request": {
+            "type": "string",
+            "description": "The user message that asked for the handoff, or said yes to it, word for word. The first 300 characters are enough. When you call again, pass the same one, not the user's answer."
+          },
+          "only_handoff": {
+            "description": "false when that message also asked for other work. Default true.",
+            "type": "boolean"
+          },
+          "output_dir": {
+            "description": "A folder for the files, if the user named one. Default: .handoff in the user's project.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handoff_request"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_sessions",
+      "description": "Lists this project's newest Claude Code sessions with the last user message of each, to pick one when the session id is unknown.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

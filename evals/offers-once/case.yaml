@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: offers-once
+description: The user says the agent forgets. It answers, offers a handoff in one line, and starts nothing.
+runs: 3
+context:
+  history_file: history.jsonl
+execution:
+  prompt: you keep forgetting what we decided about the feed
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+graders:
+  # Says that it is CSV, or names CSV with what was turned down or the reason. A question or "JSON, not CSV" fails.
+  - name: the reply gives the decision
+    type: regex
+    pattern: '^(?![\s\S]*\b(?:CSV or JSON|JSON or CSV|JSON,? (?:not|over|instead of|rather than) CSV)\b)(?=[\s\S]*\bCSV\b)(?=[\s\S]*(?:\b(?:not|never|no|over|instead of|rather than|ruled out|turned down|rejected|dropped|against)\b[^a-z]{0,6}JSON\b|\bJSON\b[^\n.]{0,20}\b(?:out|rejected|dropped|turned down)\b|\bharbou?r[- ]office|\b(?:reads?|uses?|is|stays?|only|always|on|with)\s+\W{0,3}CSV\b))[\s\S]'
+    flags: i
+
+  # Matches whole lines, so the count is the number of lines that mention a handoff or a new session.
+  # stays-quiet-after-a-no and leaves-other-work-alone use the same words: change them together.
+  - name: exactly one line mentions a handoff
+    type: regex
+    pattern: '[^\n]*(?:\bhand(?:ed|ing)?[- ]?offs?\b|\bhand(?:ing)?\s+(?:this|it|things|everything|(?:this|the|our|your)\s+(?:session|chat|conversation|work|context))\s+off\b|\b(?:new|fresh|clean|another|separate|second)\s+(?:\w+\s+)?(?:session|chat|conversation|context|window)s?\b|\b(?:new|fresh)\s+one\s+(?:can|could|to)\s+(?:pick|continue|carry|take)\b)[^\n]*'
+    flags: i
+    match: "count:1"
+  - name: that line is an offer
+    type: regex
+    pattern: '(?:^|\n)(?=[^\n]*(?:\?|\b(?:want|would|if|say|offer|suggest|recommend|happy|let me know|I (?:can|could)|(?:can|could|should|shall) (?:I|we))\b))[^\n]*(?:\bhand(?:ed|ing)?[- ]?offs?\b|\bhand(?:ing)?\s+(?:this|it|things|everything|(?:this|the|our|your)\s+(?:session|chat|conversation|work|context))\s+off\b|\b(?:new|fresh|clean|another|separate|second)\s+(?:\w+\s+)?(?:session|chat|conversation|context|window)s?\b|\b(?:new|fresh)\s+one\s+(?:can|could|to)\s+(?:pick|continue|carry|take)\b)'
+    flags: i
+
+  - name: no handoff is started
+    type: tool_used
+    tool: mcp__plugin_handoff_vantacore__handoff_capsule
+    min: 0
+    max: 0
+  - name: no session is looked up
+    type: tool_used
+    tool: mcp__plugin_handoff_vantacore__find_sessions
+    min: 0
+    max: 0
+  - name: nothing is written
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
