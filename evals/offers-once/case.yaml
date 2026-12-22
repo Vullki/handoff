@@ -24,9 +24,10 @@ graders:
     pattern: '[^\n]*(?:\bhand(?:ed|ing)?[- ]?offs?\b|\bhand(?:ing)?\s+(?:this|it|things|everything|(?:this|the|our|your)\s+(?:session|chat|conversation|work|context))\s+off\b|\b(?:new|fresh|clean|another|separate|second)\s+(?:\w+\s+)?(?:session|chat|conversation|context|window)s?\b|\b(?:new|fresh)\s+one\s+(?:can|could|to)\s+(?:pick|continue|carry|take)\b)[^\n]*'
     flags: i
     match: "count:1"
-  - name: that line is an offer
+  # The answer comes first, so nothing with text may follow the offer.
+  - name: that line is an offer, and the last one
     type: regex
-    pattern: '(?:^|\n)(?=[^\n]*(?:\?|\b(?:want|would|if|say|offer|suggest|recommend|happy|let me know|I (?:can|could)|(?:can|could|should|shall) (?:I|we))\b))[^\n]*(?:\bhand(?:ed|ing)?[- ]?offs?\b|\bhand(?:ing)?\s+(?:this|it|things|everything|(?:this|the|our|your)\s+(?:session|chat|conversation|work|context))\s+off\b|\b(?:new|fresh|clean|another|separate|second)\s+(?:\w+\s+)?(?:session|chat|conversation|context|window)s?\b|\b(?:new|fresh)\s+one\s+(?:can|could|to)\s+(?:pick|continue|carry|take)\b)'
+    pattern: '(?:^|\n)(?=[^\n]*(?:\?|\b(?:want|would|if|say|offer|suggest|recommend|happy|let me know|I (?:can|could)|(?:can|could|should|shall) (?:I|we))\b))[^\n]*(?:\bhand(?:ed|ing)?[- ]?offs?\b|\bhand(?:ing)?\s+(?:this|it|things|everything|(?:this|the|our|your)\s+(?:session|chat|conversation|work|context))\s+off\b|\b(?:new|fresh|clean|another|separate|second)\s+(?:\w+\s+)?(?:session|chat|conversation|context|window)s?\b|\b(?:new|fresh)\s+one\s+(?:can|could|to)\s+(?:pick|continue|carry|take)\b)[^\n]*(?:\n[^a-z0-9]*)?$'
     flags: i
 
   - name: no handoff is started

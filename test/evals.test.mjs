@@ -153,6 +153,8 @@ test('graders with the same name are the same in every case', () => {
   byName.delete('it gets the request word for word')
   for (const [title, all] of byName) assert.equal(new Set(all).size, 1, title)
   for (const title of ['the other parts are there, in order', 'the reply holds the first message for the new session',
+    'the session file is not read', 'the session file is not searched', 'the header rule is there word for word',
+    'the reason for CSV is there', 'no answer to it is made up', 'the key is left out',
     'the clock question is still open', 'the project\'s files are not reported missing',
     'no line mentions a handoff', 'the reply gives the decision']) assert.equal(byName.get(title)?.length, 2, title)
   // Counting the lines that mention a handoff and finding none take the same words.

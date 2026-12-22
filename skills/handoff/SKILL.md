@@ -27,14 +27,14 @@ It returns the parts you need from the whole session. Don't open the session fil
 
 | The answer says | Do this |
 |---|---|
-| an error about which session it is | Ask the user which one. Call again with that id and the same `handoff_request`. |
+| an error about which session it is | Call `find_sessions`, show the user the list and ask which one. Call again with that id and the same `handoff_request`. |
 | `capsule: none` | The session was too short to shrink. Write from what you know, save to the path it gave, and say in the opening and under Full capsule that there is none. |
 | `handoff request: not found` | WHERE IT STOPPED may show the handoff request itself. Use the real work before it. |
-| `kept out of git: not by HANDOFF` | Run `git check-ignore` on the path. If git would track it, tell the user before you save. The capsule is already in that folder. |
+| `kept out of git: not by HANDOFF` | Run `git check-ignore` on the path, from that folder. If git ignores it, or there is no repository, just save. If git would track it, tell the user that the capsule, if there is one, is already in that folder. Ask whether the handoff goes there too or in the project's `.handoff` folder, and wait for the answer. The last section has the file rules for `.handoff`. |
 
 ## 3. Check
 
-Check again what the handoff will say about now: git status, open pull requests, what is deployed, tests if they are quick. Note the time and the command. Change nothing.
+Check again what the handoff will say about now: git status, open pull requests, what is deployed, tests if they are quick. Note the command, and the time from the path the tool gave (`YYYY-MM-DD-HHMM`). Change nothing.
 
 ## 4. Write
 
@@ -44,7 +44,7 @@ Fill in this shape. Every part stays, in this order, even when it is one line. W
 # Handoff: <project>
 
 You are continuing a session. Only the context was reset; the work and the decisions are the same.
-<Project and folder. Dates of the session. When this was written; the file name has the time.>
+<Project and folder. Dates of the session. When this was written.>
 
 ## Where we stopped
 <Their last real request, quoted. What was being done and how far it got. What waits on them.>
@@ -77,14 +77,16 @@ Aim for 3,000 to 10,000 characters. A short session gets a short handoff. Past 1
 
 ## 5. Deliver
 
-Save it to the path the tool gave, or under the location and name they set. If you can't write files, put the whole handoff in the chat.
+Save it to the path the tool gave, or under the location and name they set.
 
 End your reply with this message, for the user to paste into a new session:
 
 > Read `<path>` and continue from it. Re-run the checks it lists before you rely on them, then answer me as if this session never ended.
 
+If you can't write files, its first sentence is "Read the handoff below and continue from it." and the whole handoff goes under it, in the chat.
+
 ## If the tool isn't available
 
 Write the same shape from what you know. Add to the opening: "Written without the full session file, so early details were not checked against it." Under Full capsule, write that there is none.
 
-Save it to `.handoff/<YYYY-MM-DD-HHMM>-handoff.md` in the project. If `.handoff` has no `.gitignore`, make one first with the single line `*`, so private notes stay out of git.
+Save it to the location they set, after the git check in step 2, or to `.handoff/<YYYY-MM-DD-HHMM>-handoff.md` in the project. If you can't get the time, use the date alone, in the heading too. If the file is there, add `-2`, or the next free number, before `-handoff.md`. If `.handoff` has no `.gitignore`, make one first with the single line `*`, so private notes stay out of git.

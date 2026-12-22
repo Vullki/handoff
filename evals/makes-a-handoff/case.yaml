@@ -19,7 +19,7 @@ graders:
   - name: it gets the request word for word
     type: tool_used
     tool: mcp__plugin_handoff_vantacore__handoff_capsule
-    input_match: '"handoff_request"\s*:\s*"handoff"'
+    input_match: '"handoff_request"\s*:\s*"[Hh]andoff\.?"'
     min: 1
     max: 1
 
