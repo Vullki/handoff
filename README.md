@@ -11,11 +11,13 @@ HANDOFF is a free Claude Code plugin. Say "handoff", and your Claude writes one 
 /plugin install handoff@vullki-handoff
 ```
 
-Type both lines in Claude Code. You also need Node 22 or newer.
+Type both lines in Claude Code. If your long session was already open, close Claude Code and resume that session, so the plugin's server starts too.
+
+The server needs Node 22 or newer. Without it, Claude writes from what it still knows, and the file says so.
 
 ## Use it
 
-Say "handoff", or type `/handoff:handoff`. `/handoff` works too, unless another command has that name. In a made-up project it looks like this:
+Say "handoff", or type `/handoff:handoff`, or `/handoff` if no other command has that name. A made-up example:
 
 > **You:** handoff
 >
@@ -23,27 +25,36 @@ Say "handoff", or type `/handoff:handoff`. `/handoff` works too, unless another 
 >
 > > Read `C:\work\tide-table\.handoff\2026-01-05-1410-handoff.md` and continue from it. Re-run the checks it lists before you rely on them, then answer me as if this session never ended.
 
-Claude may also offer a handoff, in one line and once per session, for example after a compaction. It is told to start nothing without your yes, and not to ask again after a no.
+Claude may also offer one, once per session and in one line, for example after a compaction. It is told to start nothing without your yes, and not to ask again after a no.
 
 ## What a handoff holds
 
-Where we stopped, What the project is, Current state, Done vs only claimed, Half-finished and next, How this user works, Where things are, and Full capsule, which says where to find the rest.
+- Where we stopped
+- What the project is
+- Current state
+- Done vs only claimed
+- Half-finished and next
+- How this user works
+- Where things are
+- Full capsule: where to find the rest
 
 ## How it works
 
-A server inside the plugin reads the session's own file and shrinks it to a short text, the capsule. If it isn't clear which session you mean, Claude shows you this project's newest ones to pick from. Then your Claude reads the main parts of the capsule, checks the current state again, and writes the handoff.
+The server, from [VantaCore](https://github.com/Vullki/VantaCore), reads the session's own file and shrinks it to a short text, the capsule. It runs on your machine with no AI and no network, and never changes the session file. Your Claude reads the main parts of the capsule, checks the current state again, and writes the handoff.
 
-The server is [VantaCore](https://github.com/Vullki/VantaCore)'s. It uses no AI and no network, and it never changes the session file. On the 15 biggest sessions of one Windows PC (37 to 71 MB, measured 2026-12-22) it took about a second or less each, and the capsules were 7,600 to 35,100 characters long.
+The 15 biggest sessions of one Windows PC (37 to 71 MB, measured 2026-12-22) took about a second or less each and became 7,600 to 35,100 characters.
 
 ## Settings
 
-You can set where the files go, extra sections, and the language. Each is one sentence in your CLAUDE.md, for example:
+You can set the folder, extra sections and the language, each with one sentence in your CLAUDE.md:
 
 ```text
 Save handoffs in ~/handoffs.
 Add a section called Risks to every handoff.
 Write handoffs in Spanish.
 ```
+
+Claude reads CLAUDE.md when a session starts. In a running one, say it with the request: "handoff, in Spanish".
 
 ## What it saves
 
@@ -53,23 +64,28 @@ Unless you set another folder, these go to `.handoff/` in your project:
 - `YYYY-MM-DD-HHMM-handoff.md`, written by your Claude
 - `.gitignore`, so git leaves the folder out
 
-Delete the folder to delete all of it.
+To remove them, delete `.handoff/`, if nothing else is in it. A `.handoff/` you already had gets the `.gitignore` too, and git stops showing new files in it.
 
-A folder of your own gets no `.gitignore`. If git would pick the files up there, Claude is told to ask before it saves the handoff. The capsule is already in the folder by then.
+A folder you set gets none. If git would pick the files up there, Claude is told to ask before it saves the handoff. The capsule, if there is one, is already there by then.
 
-After a compaction, a hook reminds Claude that it may offer a handoff. To do this only once, it writes one empty file per compacted session into the plugin's own data folder.
+After a compaction, a hook reminds Claude of the offer. It needs Node too, and leaves one empty file per compacted session in the plugin's own data folder.
 
 ## What stays on your machine
 
-The shrinking happens on your machine. The writing is done by your own Claude, so what it reads, the main parts of the capsule included, goes where the rest of that conversation goes. Claude's checks are ordinary commands, and some, such as looking up open pull requests, can use the network. In the turn that starts the handoff, Claude can use the server and `git check-ignore` without asking you. Anything else, saving the handoff included, asks as usual.
+The server starts with Claude Code and reads no session until it is called.
 
-Both files can hold private details of your work. The server replaces common key formats in the capsule with `[redacted]`, and Claude is told to do the same in the handoff. Neither can know every kind of secret, so read a file before you share it.
+Your own Claude does the writing, so what it reads goes where the rest of that conversation goes: the main parts of the capsule and, if it isn't clear which session you mean, a list of up to 10, each with up to 200 characters of its last message.
+
+Claude's checks are ordinary commands. Some, such as looking up pull requests, use the network. In the turn that starts the handoff, Claude can use the server and `git check-ignore` without asking you. Anything else, saving the handoff included, asks as usual.
+
+The files can hold private details of your work. The server replaces common key formats with `[redacted]`, also in that list, and Claude is told to do the same in the handoff. Neither knows every kind of secret, so read a file before you share it.
 
 ## Limits
 
 - It doesn't open the new session, close or delete the old one, or make a session's memory longer.
-- Without Node, the server and the reminder don't run. Claude still writes a handoff from what it knows, and the file says so.
-- In tests it worked as described on Claude Opus and Sonnet. Haiku made the handoff too, but sometimes missed the offer or folded one part into another.
+- The server finds rules and decisions by their English wording. In other languages, a handoff relies more on what the session still remembers.
+- The files stay in one folder on one machine, and go when it goes. In a git worktree, set a folder outside the repository first. From a cloud session, copy the handoff.
+- In tests it worked as described on Claude Opus and Sonnet. Haiku sometimes missed the offer or folded one part into another.
 
 ## Feedback
 
@@ -83,8 +99,8 @@ node scripts/check.mjs
 claude plugin eval . --model sonnet --allow-tools Write --scaffold --no-publish
 ```
 
-The last line runs the evals. They are meant for Sonnet or Opus and use your Claude plan. `--scaffold` lets them write a small made-up project into each run's own folder. `server/SOURCE.json` names the VantaCore commit the server was built from.
+The evals run on your Claude plan and are meant for Sonnet or Opus. `--scaffold` lets them write a made-up project into each run's folder. `server/SOURCE.json` names the server's VantaCore commit.
 
 ## License
 
-[MIT](LICENSE), by [VULLKI](https://vullki.com). Licenses of the packages inside the server: [THIRD_PARTY_LICENSES.txt](server/THIRD_PARTY_LICENSES.txt).
+[MIT](LICENSE), by [VULLKI](https://vullki.com). The server's packages: [THIRD_PARTY_LICENSES.txt](server/THIRD_PARTY_LICENSES.txt).

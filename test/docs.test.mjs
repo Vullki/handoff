@@ -38,12 +38,12 @@ test('every feedback link is the one in plugin.json, version included', () => {
   for (const link of links) assert.equal(link, plugin.supportUrl)
 })
 
-test('the parts are the ones in SKILL.md, by name and in order', () => {
+test('the parts are listed as in SKILL.md, by name and in order', () => {
   const [, shape] = skill.match(/```markdown\n([\s\S]*?)```/)
-  // "Current state, checked at <HH:MM>" is "Current state" in a sentence.
+  // "Current state, checked at <HH:MM>" is "Current state" here. A few words may follow a name.
   const parts = shape.match(/^## .*$/gm).map((h) => h.slice(3).split(',')[0])
-  const line = lines().find((l) => l.includes(parts[0])) ?? ''
-  const at = parts.map((p) => line.indexOf(p))
-  assert.ok(!at.includes(-1), `missing: ${parts.filter((_, i) => at[i] === -1).join(', ')}`)
-  assert.deepEqual(at, [...at].sort((a, b) => a - b))
+  const listed = lines()
+  const first = listed.findIndex((l) => l.startsWith(`- ${parts[0]}`))
+  const items = listed.slice(first, first + parts.length + 1).map((l) => l.replace(/^- /, '').split(':')[0])
+  assert.deepEqual(items, [...parts, ''])
 })
