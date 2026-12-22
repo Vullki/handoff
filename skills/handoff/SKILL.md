@@ -12,7 +12,7 @@ If the user has not asked for a handoff or said yes to one, don't start. Answer 
 
 ## 1. Read the user's settings
 
-Look in the instructions you were given (CLAUDE.md, AGENTS.md) for a handoff location or name, extra sections, and a language. Defaults: the path the tool gives you, no extra sections, the language the work happened in.
+Look in the user's request and in the instructions you were given (CLAUDE.md, AGENTS.md) for a handoff location or name, extra sections, and a language. Defaults: the path the tool gives you, no extra sections, the language the work happened in.
 
 ## 2. Shrink
 
@@ -27,10 +27,10 @@ It returns the parts you need from the whole session. Don't open the session fil
 
 | The answer says | Do this |
 |---|---|
-| an error about which session it is | Call `find_sessions`, show the user the list and ask which one. Call again with that id and the same `handoff_request`. |
+| an error about which session it is | Call `find_sessions`, show the user the list and ask which one. Call again with that id and the same `handoff_request`. If their session isn't in the list, use the last section. |
 | `capsule: none` | The session was too short to shrink. Write from what you know, save to the path it gave, and say in the opening and under Full capsule that there is none. |
 | `handoff request: not found` | WHERE IT STOPPED may show the handoff request itself. Use the real work before it. |
-| `kept out of git: not by HANDOFF` | Run `git check-ignore` on the path, from that folder. If git ignores it, or there is no repository, just save. If git would track it, tell the user that the capsule, if there is one, is already in that folder. Ask whether the handoff goes there too or in the project's `.handoff` folder, and wait for the answer. The last section has the file rules for `.handoff`. |
+| `kept out of git: not by HANDOFF` | Run `git check-ignore` on the path, from that folder. If git ignores it, or there is no repository, go on. If git would track it, tell the user that the capsule, if there is one, is already in that folder. Ask whether the handoff goes there too or in the project's `.handoff` folder, and wait for the answer. The last section has the file rules for `.handoff`. |
 
 ## 3. Check
 
@@ -44,7 +44,7 @@ Fill in all eight `##` headings of this shape, in this order. Full capsule comes
 # Handoff: <project>
 
 You are continuing a session. Only the context was reset; the work and the decisions are the same.
-<Project and folder. Dates of the session. When this was written.>
+<Project and folder. Dates of the session, if you know them. When this was written.>
 
 ## Where we stopped
 <Their last real request, quoted. What was being done and how far it got. What waits on them.>
@@ -53,7 +53,7 @@ You are continuing a session. Only the context was reset; the work and the decis
 <A few lines in their framing, with the distinctions they insisted on. Each decision, with its reason.>
 
 ## Current state, checked at <HH:MM>
-<Checked just now, in step 3: each with how. Not checked now, earlier results too: each with when it was last seen.>
+<Checked just now, in step 3: each with how. Not checked now, including earlier results: each with when it was last seen.>
 
 ## Done vs only claimed
 <Verified: what you saw work. Reported: what someone said, and who. Guess: the rest.>
@@ -73,7 +73,7 @@ You are continuing a session. Only the context was reset; the work and the decis
 
 Where a password or key would stand, whatever it looks like and also inside a quote, write only `[redacted]`, the mark in the tool's answer, and say where the real one belongs.
 
-Facts come from the tool. You add what matters, why each decision was made, and the exact next step.
+Facts come from the tool. A line such as "no explicit decision statements detected" means that the tool found none, not that there were none. Add the ones you know. You also add what matters, why each decision was made, and the exact next step.
 
 Aim for 3,000 to 10,000 characters. A short session gets a short handoff. Past 12,000, cut.
 
@@ -81,7 +81,7 @@ Aim for 3,000 to 10,000 characters. A short session gets a short handoff. Past 1
 
 Save it to the path the tool gave, or under the location and name they set.
 
-End your reply with this message, for the user to paste into a new session:
+End your reply with this message, in the handoff's language, for the user to paste into a new session:
 
 > Read `<path>` and continue from it. Re-run the checks it lists before you rely on them, then answer me as if this session never ended.
 
@@ -89,6 +89,6 @@ If you can't write files, its first sentence is "Read the handoff below and cont
 
 ## If the tool isn't available
 
-Write the same shape from what you know. Add to the opening: "Written without the full session file, so early details were not checked against it." Under Full capsule, write that there is none.
+Write the same shape from what you know. Add to the opening: "Written without the full session file, so early details were not checked against it." Under Full capsule, write that there is none. In your reply, say that the handoff was written without the session file. If the tool is missing, add that its server needs Node 22 or newer and a restart of Claude Code.
 
 Save it to the location they set, after the git check in step 2, or to `.handoff/<YYYY-MM-DD-HHMM>-handoff.md` in the project. If you can't get the time, use the date alone, in the heading too. If the file is there, add `-2`, or the next free number, before `-handoff.md`. If `.handoff` has no `.gitignore`, make one first with the single line `*`, so private notes stay out of git.

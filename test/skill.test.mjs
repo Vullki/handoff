@@ -50,3 +50,16 @@ test('the parts are the ones the eval looks for, in the same order', () => {
   // Every part counts: without any one of them the eval would fail.
   for (const part of parts) assert.doesNotMatch(shape.replace(part, ''), pattern('the other parts are there, in order'), part)
 })
+
+test('the line that means "found none" is one the server writes', () => {
+  const quoted = body.match(/A line such as "([^"]+)"/)?.[1]
+  assert.ok(quoted, 'the skill quotes no such line')
+  // This answer is the bundled server's own: test/evals.test.mjs compares the two.
+  const answer = readFileSync(join(root, 'evals', 'another-language', 'mocks', 'vantacore', 'handoff_capsule.md'), 'utf8')
+  assert.ok(answer.split('\n').includes(quoted), quoted)
+})
+
+test('the last section is the one for a missing tool, since the table sends the agent there', () => {
+  assert.equal(body.match(/^## .*$/gm).at(-1), "## If the tool isn't available")
+  assert.equal(body.match(/^\|.*\blast section\b.*\|$/gm)?.length, 2)
+})
