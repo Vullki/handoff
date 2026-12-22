@@ -1,0 +1,120 @@
+// Release checks. Usage: node scripts/check.mjs [folder] [--words <file>]
+// Prints one line per problem and exits 1, or one line saying all is well and exits 0.
+import { readFileSync, existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { join, dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const args = process.argv.slice(2)
+let wordsPath = null
+let wordsGiven = false
+let folder = null
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--words') { wordsGiven = true; wordsPath = args[++i] ?? null }
+  else if (!args[i].startsWith('--') && folder === null) folder = args[i]
+}
+const root = resolve(folder ?? join(dirname(fileURLToPath(import.meta.url)), '..'))
+const problems = []
+const add = (m) => problems.push(m)
+
+const read = (rel) => {
+  try { return readFileSync(join(root, rel), 'utf8') } catch { return null }
+}
+const readJson = (rel) => {
+  const t = read(rel)
+  if (t === null) { add(`${rel}: missing`); return null }
+  try { return JSON.parse(t) } catch { add(`${rel}: not valid JSON`); return null }
+}
+
+function checkServer() {
+  const src = readJson('server/SOURCE.json')
+  if (!src) return
+  let bytes = null
+  try { bytes = readFileSync(join(root, 'server', 'vantacore-mcp.mjs')) } catch { /* reported below */ }
+  if (!bytes) add('server/vantacore-mcp.mjs: missing')
+  else if (createHash('sha256').update(bytes).digest('hex') !== src.sha256) {
+    add('server/vantacore-mcp.mjs: hash differs from server/SOURCE.json')
+  }
+  const lic = read('server/THIRD_PARTY_LICENSES.txt')
+  if (lic === null || lic.trim() === '') add('server/THIRD_PARTY_LICENSES.txt: missing or empty')
+}
+
+function checkVersions() {
+  const plugin = readJson('.claude-plugin/plugin.json')
+  if (!plugin) return
+  const want = plugin.version
+  const log = read('CHANGELOG.md')
+  if (log === null) add('CHANGELOG.md: missing')
+  else {
+    const m = log.match(/^##\s+v?(\d+\.\d+\.\d+\S*)/m)
+    if (!m) add('CHANGELOG.md: no version heading')
+    else if (m[1] !== want) add(`version: plugin.json has ${want}, CHANGELOG.md has ${m[1]}`)
+  }
+  const market = existsSync(join(root, '.claude-plugin', 'marketplace.json'))
+    ? readJson('.claude-plugin/marketplace.json') : null
+  if (market) {
+    const found = [market.version, market.metadata?.version, ...(market.plugins ?? []).map((p) => p.version)]
+      .filter((v) => v !== undefined)
+    for (const v of found) if (v !== want) add(`version: plugin.json has ${want}, marketplace.json has ${v}`)
+  }
+  if (plugin.supportUrl) {
+    let v = null
+    try { v = new URL(plugin.supportUrl).searchParams.get('v') } catch { /* below */ }
+    if (v !== want) add(`version: plugin.json has ${want}, its supportUrl has ${v}`)
+  }
+}
+
+function checkSkill() {
+  const t = read('skills/handoff/SKILL.md')
+  if (t === null) add('skills/handoff/SKILL.md: missing')
+  else if (Array.from(t).length > 9000) add(`skills/handoff/SKILL.md: ${Array.from(t).length} characters, limit 9000`)
+}
+
+const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
+
+function loadWords() {
+  if (!wordsPath) { add('words: --words needs a file'); return [] }
+  let t
+  try { t = readFileSync(wordsPath, 'utf8') } catch { add('words: list not found'); return [] }
+  const list = t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+  if (list.length === 0) add('words: list has no words')
+  return list
+}
+
+function checkWords() {
+  const words = loadWords()
+  if (words.length === 0) return
+  // Whole words, any case. Printing never includes the word itself.
+  const res = words.map((w) => new RegExp(`(?<![\\p{L}\\p{N}_])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'iu'))
+  const hit = (s) => res.some((r) => r.test(s))
+  let files
+  try { files = git('ls-files', '-z').split('\0').filter(Boolean) } catch { add('words: not a git repository'); return }
+  for (const f of files) {
+    if (hit(f)) add(`words: file name ${f}`)
+    let buf
+    try { buf = readFileSync(join(root, f)) } catch { continue }
+    if (buf.includes(0)) continue
+    buf.toString('utf8').split(/\r?\n/).forEach((line, i) => {
+      if (hit(line)) add(`words: ${f}:${i + 1}`)
+    })
+  }
+  let out = ''
+  try { out = git('log', '--format=%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B%x1e') } catch { return }
+  for (const rec of out.split('\x1e')) {
+    const parts = rec.trim().split('\x1f')
+    if (parts.length < 6) continue
+    if (parts.slice(1).some(hit)) add(`words: commit ${parts[0].slice(0, 12)}`)
+  }
+}
+
+checkServer()
+checkVersions()
+checkSkill()
+if (wordsGiven) checkWords()
+
+if (problems.length) {
+  console.log(problems.join('\n'))
+  process.exit(1)
+}
+console.log('check: all is well')

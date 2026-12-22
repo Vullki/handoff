@@ -1,0 +1,205 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync, execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'check.mjs')
+const server = 'console.log("tide table server")\n'
+const sha = createHash('sha256').update(server).digest('hex')
+
+function git(dir, ...args) {
+  return execFileSync('git', ['-c', 'user.name=Tester', '-c', 'user.email=tester@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' })
+}
+const put = (dir, rel, text) => {
+  mkdirSync(dirname(join(dir, rel)), { recursive: true })
+  writeFileSync(join(dir, rel), text)
+}
+
+// A clean made-up plugin folder in its own small git repo.
+function makeRepo(edit = () => {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'handoff-check-'))
+  put(dir, 'server/vantacore-mcp.mjs', server)
+  put(dir, 'server/THIRD_PARTY_LICENSES.txt', 'notices\n')
+  put(dir, 'server/SOURCE.json', JSON.stringify({ package: 'vantacore-mcp', version: '1.0.0', sha256: sha }))
+  put(dir, '.claude-plugin/plugin.json', JSON.stringify({ name: 'tides', version: '1.2.3', supportUrl: 'https://example.com/feedback/?tool=tides&v=1.2.3' }))
+  put(dir, '.claude-plugin/marketplace.json', JSON.stringify({ name: 'm', plugins: [{ name: 'tides', source: './' }] }))
+  put(dir, 'CHANGELOG.md', '# Changelog\n\n## 1.2.3 -- Unreleased\n\n- first\n\n## 1.0.0 -- 2026-01-01\n\n- old\n')
+  put(dir, 'skills/handoff/SKILL.md', '---\nname: handoff\n---\nShort skill about tide tables.\n')
+  put(dir, 'README.md', 'Tide table app notes.\n')
+  edit(dir)
+  git(dir, 'init', '-q')
+  git(dir, 'add', '-A')
+  git(dir, 'commit', '-q', '-m', 'add tide notes')
+  return dir
+}
+function check(dir, ...args) {
+  return spawnSync(process.execPath, [script, dir, ...args], { encoding: 'utf8' })
+}
+function withRepo(edit, fn) {
+  const dir = makeRepo(edit)
+  try { return fn(dir) } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+function wordsFile(dir, text) {
+  const f = join(dir, `words-${Math.random().toString(36).slice(2)}.txt`)
+  writeFileSync(f, text)
+  return f
+}
+function fails(r, re) {
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.match(r.stdout, re)
+}
+
+test('a clean folder passes with one line and exit 0', () => withRepo(() => {}, (dir) => {
+  const r = check(dir)
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.equal(r.stdout.trim().split('\n').length, 1)
+  assert.equal(r.stderr, '')
+}))
+
+test('it checks the repo it sits in when no folder is given', () => {
+  const r = spawnSync(process.execPath, [script], { encoding: 'utf8' })
+  assert.ok(r.status === 0 || r.status === 1)
+  assert.ok(r.stdout.length > 0)
+})
+
+test('a changed server file fails', () => withRepo(() => {}, (dir) => {
+  writeFileSync(join(dir, 'server/vantacore-mcp.mjs'), server + '// edited\n')
+  fails(check(dir), /server/i)
+}))
+
+test('a missing server file fails without crashing', () => withRepo((d) => {}, (dir) => {
+  rmSync(join(dir, 'server/vantacore-mcp.mjs'))
+  fails(check(dir), /server/i)
+}))
+
+test('a missing licence notices file fails', () => withRepo(() => {}, (dir) => {
+  rmSync(join(dir, 'server/THIRD_PARTY_LICENSES.txt'))
+  fails(check(dir), /THIRD_PARTY_LICENSES/)
+}))
+
+test('an empty licence notices file fails', () => withRepo(() => {}, (dir) => {
+  writeFileSync(join(dir, 'server/THIRD_PARTY_LICENSES.txt'), '')
+  fails(check(dir), /THIRD_PARTY_LICENSES/)
+}))
+
+test('plugin.json and CHANGELOG versions that differ fail', () => withRepo(() => {}, (dir) => {
+  put(dir, 'CHANGELOG.md', '# Changelog\n\n## 1.2.4 -- Unreleased\n')
+  fails(check(dir), /version/i)
+}))
+
+test('the newest changelog heading is the one compared', () => withRepo((d) => {
+  put(d, 'CHANGELOG.md', '# Changelog\n\n## 1.2.3 -- Unreleased\n\n## 9.9.9 -- 2020-01-01\n')
+}, (dir) => {
+  assert.equal(check(dir).status, 0)
+}))
+
+test('a marketplace version that differs fails', () => withRepo(() => {}, (dir) => {
+  put(dir, '.claude-plugin/marketplace.json', JSON.stringify({ name: 'm', plugins: [{ name: 'tides', source: './', version: '1.0.0' }] }))
+  fails(check(dir), /marketplace/i)
+}))
+
+test('a marketplace version that agrees passes', () => withRepo(() => {}, (dir) => {
+  put(dir, '.claude-plugin/marketplace.json', JSON.stringify({ name: 'm', plugins: [{ name: 'tides', source: './', version: '1.2.3' }] }))
+  assert.equal(check(dir).status, 0)
+}))
+
+test('a supportUrl version that differs fails', () => withRepo(() => {}, (dir) => {
+  put(dir, '.claude-plugin/plugin.json', JSON.stringify({ name: 'tides', version: '1.2.3', supportUrl: 'https://example.com/feedback/?tool=tides&v=1.0.0' }))
+  fails(check(dir), /supportUrl/)
+}))
+
+test('a missing SKILL.md is reported', () => withRepo(() => {}, (dir) => {
+  rmSync(join(dir, 'skills/handoff/SKILL.md'))
+  fails(check(dir), /SKILL\.md/)
+}))
+
+test('a missing CHANGELOG.md is reported', () => withRepo(() => {}, (dir) => {
+  rmSync(join(dir, 'CHANGELOG.md'))
+  fails(check(dir), /CHANGELOG/)
+}))
+
+test('SKILL.md over 9,000 characters fails', () => withRepo(() => {}, (dir) => {
+  put(dir, 'skills/handoff/SKILL.md', 'x'.repeat(9001))
+  fails(check(dir), /SKILL\.md/)
+}))
+
+test('SKILL.md of exactly 9,000 characters passes', () => withRepo(() => {}, (dir) => {
+  put(dir, 'skills/handoff/SKILL.md', 'x'.repeat(9000))
+  assert.equal(check(dir).status, 0)
+}))
+
+test('the limit counts characters, not bytes', () => withRepo(() => {}, (dir) => {
+  put(dir, 'skills/handoff/SKILL.md', 'é'.repeat(5000))
+  assert.equal(check(dir).status, 0)
+}))
+
+test('--words: a word in a tracked file fails and is not printed', () => withRepo((d) => put(d, 'notes/a.txt', 'one\nthe Harborlight tide\n'), (dir) => {
+  const f = wordsFile(dir, 'harborlight\n')
+  const r = check(dir, '--words', f)
+  fails(r, /notes[\\/]a\.txt/)
+  assert.match(r.stdout, /:2\b/)
+  assert.doesNotMatch(r.stdout + r.stderr, /harborlight/i)
+}))
+
+test('--words: whole words only', () => withRepo((d) => put(d, 'a.txt', 'harborlights and xharborlight\n'), (dir) => {
+  assert.equal(check(dir, '--words', wordsFile(dir, 'harborlight\n')).status, 0)
+}))
+
+test('--words: a phrase matches, with any case', () => withRepo((d) => put(d, 'a.txt', 'See SALT MARSH notes\n'), (dir) => {
+  const r = check(dir, '--words', wordsFile(dir, 'salt marsh\n'))
+  fails(r, /a\.txt/)
+}))
+
+test('--words: a word in a tracked file name fails', () => withRepo((d) => put(d, 'docs/harborlight-plan.md', 'plain\n'), (dir) => {
+  const r = check(dir, '--words', wordsFile(dir, 'harborlight\n'))
+  fails(r, /harborlight-plan/)
+}))
+
+test('--words: an untracked file is not scanned', () => withRepo(() => {}, (dir) => {
+  put(dir, 'untracked.txt', 'harborlight\n')
+  assert.equal(check(dir, '--words', wordsFile(dir, 'harborlight\n')).status, 0)
+}))
+
+test('--words: a commit message fails, naming the commit and not the word', () => withRepo(() => {}, (dir) => {
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'fix harborlight thing')
+  const r = check(dir, '--words', wordsFile(dir, 'harborlight\n'))
+  fails(r, /commit [0-9a-f]{7,}/)
+  assert.doesNotMatch(r.stdout + r.stderr, /harborlight/i)
+}))
+
+test('--words: an author name fails', () => withRepo(() => {}, (dir) => {
+  execFileSync('git', ['-c', 'user.name=Harborlight Person', '-c', 'user.email=x@example.com', 'commit', '-q', '--allow-empty', '-m', 'more'], { cwd: dir })
+  fails(check(dir, '--words', wordsFile(dir, 'harborlight\n')), /commit [0-9a-f]{7,}/)
+}))
+
+test('--words: a committer email fails', () => withRepo(() => {}, (dir) => {
+  execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'more'], { cwd: dir, env: { ...process.env, GIT_COMMITTER_EMAIL: 'harborlight@example.com' } })
+  fails(check(dir, '--words', wordsFile(dir, 'harborlight\n')), /commit [0-9a-f]{7,}/)
+}))
+
+test('--words: comments, blank lines and Windows line endings', () => withRepo((d) => put(d, 'a.txt', 'harborlight\n'), (dir) => {
+  const clean = check(dir, '--words', wordsFile(dir, '# harborlight\r\n\r\nsandbar\r\n'))
+  assert.equal(clean.status, 0, clean.stdout)
+  const hit = check(dir, '--words', wordsFile(dir, '# note\r\n\r\nharborlight\r\n'))
+  assert.equal(hit.status, 1)
+}))
+
+test('--words: a missing list is an error', () => withRepo(() => {}, (dir) => {
+  fails(check(dir, '--words', join(dir, 'nope.txt')), /words/i)
+}))
+
+test('--words: a list with no words is an error', () => withRepo(() => {}, (dir) => {
+  fails(check(dir, '--words', wordsFile(dir, '# only a comment\n\n')), /words/i)
+}))
+
+test('--words with no file is an error', () => withRepo(() => {}, (dir) => {
+  fails(check(dir, '--words'), /words/i)
+}))
+
+test('--words: regex characters in a phrase are literal', () => withRepo((d) => put(d, 'a.txt', 'abc\n'), (dir) => {
+  assert.equal(check(dir, '--words', wordsFile(dir, 'a.c\n')).status, 0)
+}))

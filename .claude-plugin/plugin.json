@@ -1,0 +1,17 @@
+{
+  "name": "handoff",
+  "version": "1.0.0",
+  "description": "Hands a long Claude Code session to a new one, using a local server on this machine.",
+  "author": { "name": "VULLKI", "url": "https://vullki.com" },
+  "homepage": "https://github.com/Vullki/handoff",
+  "repository": "https://github.com/Vullki/handoff",
+  "supportUrl": "https://vullki.com/feedback/?tool=handoff&v=1.0.0",
+  "license": "MIT",
+  "keywords": ["handoff", "session", "context", "continuity", "mcp"],
+  "mcpServers": {
+    "vantacore": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/vantacore-mcp.mjs"]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vullki-handoff",
+  "owner": {
+    "name": "VULLKI",
+    "url": "https://vullki.com"
+  },
+  "metadata": {
+    "description": "Free plugins by VULLKI for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "handoff",
+      "source": "./",
+      "description": "Hands a long Claude Code session to a new one, using a local server on this machine."
+    }
+  ]
+}
