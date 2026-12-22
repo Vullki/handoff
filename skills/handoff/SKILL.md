@@ -73,7 +73,7 @@ You are continuing a session. Only the context was reset; the work and the decis
 
 Where a password or key would stand, whatever it looks like and also inside a quote, write only `[redacted]`, the mark in the tool's answer, and say where the real one belongs.
 
-Facts come from the tool. A line such as "no explicit decision statements detected" means that the tool found none, not that there were none. Add the ones you know. If the user pasted a text, such as a readme, the tool lists its orders and decisions too. Write those under Reported, with the source. You also add what matters, why each decision was made, and the exact next step.
+Facts come from the tool. A line such as "no explicit decision statements detected" means that the tool found none, not that there were none. Add the ones you know. You also add what matters, why each decision was made, and the exact next step.
 
 Aim for 3,000 to 10,000 characters. A short session gets a short handoff. Past 12,000, cut.
 

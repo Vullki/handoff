@@ -59,14 +59,6 @@ test('the line that means "found none" is one the server writes', () => {
   assert.ok(answer.split('\n').includes(quoted), quoted)
 })
 
-test('orders and decisions from pasted text have a place in the shape, named where the tool\'s facts are', () => {
-  const facts = body.split('\n\n').find((p) => p.startsWith('Facts come from the tool.'))
-  const label = facts?.match(/\bpasted\b[^.]*\.[^.]*\bunder ([A-Z]\w+), with the source\./)?.[1]
-  assert.ok(label, 'the paragraph names no place for them')
-  const [, shape] = body.match(/```markdown\n([\s\S]*?)```/)
-  assert.ok(shape.includes(`${label}: `), label)
-})
-
 test('the last section is the one for a missing tool, since the table sends the agent there', () => {
   assert.equal(body.match(/^## .*$/gm).at(-1), "## If the tool isn't available")
   assert.equal(body.match(/^\|.*\blast section\b.*\|$/gm)?.length, 2)

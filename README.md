@@ -85,7 +85,7 @@ The files can hold private details of your work. The server replaces common key 
 - It doesn't open the new session, close or delete the old one, or make a session's memory longer.
 - The server finds rules and decisions by their English wording. In other languages, a handoff relies more on what the session still remembers.
 - The files stay in one folder on one machine, and go when it goes. In a git worktree, set a folder outside the repository first. From a cloud session, copy the handoff.
-- Write the handoff with Opus or Sonnet, where it worked as described in tests. Haiku was less reliable: it sometimes missed the offer, folded one part into another, or took a decision from pasted text for yours, and in an Arabic session it kept the headings and the message to paste in English.
+- Write the handoff with Opus or Sonnet, where it worked as described in tests. Haiku was less reliable: it sometimes missed the offer, folded one part into another, or took a decision from pasted text for yours, and in an Arabic session it usually kept the headings and the message to paste in English.
 
 ## Feedback
 
