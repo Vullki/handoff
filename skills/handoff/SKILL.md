@@ -1,0 +1,90 @@
+---
+name: handoff
+description: Use when the user asks for a handoff, wants to continue in a new session or chat, or says yes to your offer of one. Offer one yourself the first time the user says you forget, repeat yourself or are slow, you ask something they already answered, you contradict an earlier decision, or the session was compacted. To offer, answer the user first, then end that same reply with one line, such as "Want a handoff, so a new session can pick up from here?" You can offer without opening this skill. Offer once per session. If the conversation already holds an offer, do not bring it up again, whatever the user said to it. Never start without a yes. The skill writes one file that lets a new session continue as if nothing ended, and gives the user the message to start it with.
+allowed-tools: mcp__plugin_handoff_vantacore__handoff_capsule mcp__plugin_handoff_vantacore__find_sessions Bash(git status *) Bash(git log *) Bash(git check-ignore *)
+---
+
+# Handoff
+
+The session doesn't end; only the context resets. Write what the next session needs to continue mid-stride, not a history.
+
+If the user has not asked for a handoff or said yes to one, don't start. Answer what they said and end with one line that offers it. If this conversation already holds an offer, leave that line out.
+
+## 1. Read the user's settings
+
+Look in the instructions you were given (CLAUDE.md, AGENTS.md) for a handoff location or name, extra sections, and a language. Defaults: the path the tool gives you, no extra sections, the language the work happened in.
+
+## 2. Shrink
+
+Call `handoff_capsule` with:
+
+- `session`: `${CLAUDE_SESSION_ID}`
+- `handoff_request`: the message that asked for the handoff, or said yes to your offer, word for word
+- `only_handoff`: `false` if that message also asked for other work
+- `output_dir`: only if they set a location
+
+It returns the parts you need from the whole session. Don't open the session file yourself: it would use up the context you have left.
+
+| The answer says | Do this |
+|---|---|
+| an error about which session it is | Ask the user which one. Call again with that id and the same `handoff_request`. |
+| `capsule: none` | The session was too short to shrink. Write from what you know, save to the path it gave, and say in the opening and under Full capsule that there is none. |
+| `handoff request: not found` | WHERE IT STOPPED may show the handoff request itself. Use the real work before it. |
+| `kept out of git: not by HANDOFF` | Run `git check-ignore` on the path. If git would track it, tell the user before you save. The capsule is already in that folder. |
+
+## 3. Check
+
+Check again what the handoff will say about now: git status, open pull requests, what is deployed, tests if they are quick. Note the time and the command. Change nothing.
+
+## 4. Write
+
+Fill in this shape. Every part stays, in this order, even when it is one line. Write it in the handoff's language, headings too.
+
+```markdown
+# Handoff: <project>
+
+You are continuing a session. Only the context was reset; the work and the decisions are the same.
+<Project and folder. Dates of the session. When this was written; the file name has the time.>
+
+## Where we stopped
+<Their last real request, quoted. What was being done and how far it got. What waits on them.>
+
+## What the project is
+<A few lines in their framing, with the distinctions they insisted on. Each decision, with its reason.>
+
+## Current state, checked at <HH:MM>
+<Each claim about now, with the command that proves it. Then what you could not check now, and when it was last seen.>
+
+## Done vs only claimed
+<Verified: what you saw work. Reported: what someone said, and who. Guess: the rest.>
+
+## Half-finished and next
+<Open items. Decisions that wait on them. The exact next step. What not to do without their word.>
+
+## How this user works
+<Their corrections, tone and repeated rules, quoted.>
+
+## Where things are
+<Paths, branches, reports, and the commands to check and test.>
+
+## Full capsule
+<Its path.> Open it only for a detail that isn't here.
+```
+
+Facts come from the tool. You add what matters, why each decision was made, and the exact next step. Leave out passwords and keys.
+
+Aim for 3,000 to 10,000 characters. A short session gets a short handoff. Past 12,000, cut.
+
+## 5. Deliver
+
+Save it to the path the tool gave, or under the location and name they set. If you can't write files, put the whole handoff in the chat.
+
+End your reply with this message, for the user to paste into a new session:
+
+> Read `<path>` and continue from it. Re-run the checks it lists before you rely on them, then answer me as if this session never ended.
+
+## If the tool isn't available
+
+Write the same shape from what you know. Add to the opening: "Written without the full session file, so early details were not checked against it." Under Full capsule, write that there is none.
+
+Save it to `.handoff/<YYYY-MM-DD-HHMM>-handoff.md` in the project. If `.handoff` has no `.gitignore`, make one first with the single line `*`, so private notes stay out of git.

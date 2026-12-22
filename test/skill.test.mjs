@@ -1,0 +1,45 @@
+// SKILL.md names things that live in other files: its folder, the tools, the parts the evals grade.
+// Nothing complains when one of them moves, so these tests do.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { basename, join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const folder = join(root, 'skills', 'handoff')
+const skill = readFileSync(join(folder, 'SKILL.md'), 'utf8')
+const [, front, body] = skill.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
+const field = (name) => front.match(new RegExp(`^${name}: (.*)$`, 'm'))[1]
+
+test('the name is the folder name', () => {
+  assert.equal(field('name'), basename(folder))
+})
+
+test('the description says when to use the skill and fits the limit', () => {
+  const text = field('description')
+  assert.match(text, /^Use when /)
+  assert.ok(Array.from(text).length <= 1024, `${Array.from(text).length} characters, limit 1024`)
+  // An unquoted YAML value may not hold these.
+  assert.doesNotMatch(text, /: | #/)
+})
+
+test('the allowed tools are the tools the server has', () => {
+  const plugin = JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8'))
+  const [server] = Object.keys(plugin.mcpServers)
+  const { tools } = JSON.parse(readFileSync(join(root, 'evals', 'mocks', server, '_tools.json'), 'utf8'))
+  const allowed = field('allowed-tools').match(/mcp__\S+/g).sort()
+  assert.deepEqual(allowed, tools.map((t) => `mcp__plugin_${plugin.name}_${server}__${t.name}`).sort())
+})
+
+test('the parts are the ones the eval looks for, in the same order', () => {
+  const evalCase = readFileSync(join(root, 'evals', 'makes-a-handoff', 'case.yaml'), 'utf8')
+  const pattern = (grader) => new RegExp(evalCase.match(new RegExp(`- name: ${grader}\\n +type: regex\\n +pattern: '(.*)'\\n`))[1], 'i')
+  const [, shape] = body.match(/```markdown\n([\s\S]*?)```/)
+  const parts = shape.match(/^## .*$/gm)
+  assert.match(shape, pattern('it opens by saying that the work continues'))
+  assert.match(shape, pattern('the other parts are there, in order'))
+  // Every part counts: without any one of them the eval would fail.
+  assert.equal(parts.length, 8)
+  for (const part of parts) assert.doesNotMatch(shape.replace(part, ''), pattern('the other parts are there, in order'), part)
+})
