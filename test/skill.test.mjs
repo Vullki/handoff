@@ -39,7 +39,8 @@ test('the parts are the ones the eval looks for, in the same order', () => {
   const parts = shape.match(/^## .*$/gm)
   assert.match(shape, pattern('it opens by saying that the work continues'))
   assert.match(shape, pattern('the other parts are there, in order'))
+  const [, named] = body.match(/(\w+) `##` headings/)
+  assert.equal(parts.length, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].indexOf(named) + 1, `the text says ${named}`)
   // Every part counts: without any one of them the eval would fail.
-  assert.equal(parts.length, 8)
   for (const part of parts) assert.doesNotMatch(shape.replace(part, ''), pattern('the other parts are there, in order'), part)
 })

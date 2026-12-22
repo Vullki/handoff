@@ -38,7 +38,7 @@ Check again what the handoff will say about now: git status, open pull requests,
 
 ## 4. Write
 
-Fill in this shape. Every part stays, in this order, even when it is one line. Write it in the handoff's language, headings too.
+Fill in all eight `##` headings of this shape, in this order. Full capsule comes last, after any extra sections. Write it in the handoff's language, headings too.
 
 ```markdown
 # Handoff: <project>
@@ -53,7 +53,7 @@ You are continuing a session. Only the context was reset; the work and the decis
 <A few lines in their framing, with the distinctions they insisted on. Each decision, with its reason.>
 
 ## Current state, checked at <HH:MM>
-<Each claim about now, with the command that proves it. Then what you could not check now, and when it was last seen.>
+<Checked just now, in step 3: each with how. Not checked now, earlier results too: each with when it was last seen.>
 
 ## Done vs only claimed
 <Verified: what you saw work. Reported: what someone said, and who. Guess: the rest.>
@@ -62,16 +62,16 @@ You are continuing a session. Only the context was reset; the work and the decis
 <Open items. Decisions that wait on them. The exact next step. What not to do without their word.>
 
 ## How this user works
-<Their corrections, tone and repeated rules, quoted.>
+<Every standing rule and correction they gave, each a quote in their own words. Then their tone.>
 
 ## Where things are
-<Paths, branches, reports, and the commands to check and test.>
+<Project files, branches, reports, and the commands to check and test.>
 
 ## Full capsule
 <Its path.> Open it only for a detail that isn't here.
 ```
 
-Facts come from the tool. You add what matters, why each decision was made, and the exact next step. Leave out passwords and keys.
+Facts come from the tool. You add what matters, why each decision was made, and the exact next step. For a password or key, write where it belongs and no part of it, whatever it looks like.
 
 Aim for 3,000 to 10,000 characters. A short session gets a short handoff. Past 12,000, cut.
 
