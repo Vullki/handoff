@@ -154,9 +154,17 @@ test('--words: a phrase matches, with any case', () => withRepo((d) => put(d, 'a
   fails(r, /a\.txt/)
 }))
 
-test('--words: a word in a tracked file name fails', () => withRepo((d) => put(d, 'docs/harborlight-plan.md', 'plain\n'), (dir) => {
+test('--words: a word in a file name fails and the path is never printed', () => withRepo((d) => {
+  put(d, 'docs/harborlight-plan.md', 'plain\nthe harborlight tide\n')
+}, (dir) => {
+  const files = git(dir, 'ls-files').trim().split('\n')
+  const n = files.indexOf('docs/harborlight-plan.md') + 1
   const r = check(dir, '--words', wordsFile(dir, 'harborlight\n'))
-  fails(r, /harborlight-plan/)
+  assert.equal(r.status, 1)
+  assert.match(r.stdout, new RegExp(`file ${n} in git ls-files`))
+  assert.doesNotMatch(r.stdout + r.stderr, /harborlight/i)
+  // the hit on line 2 inside that file uses the same number, not the path
+  assert.equal((r.stdout.match(new RegExp(`file ${n} in git ls-files`, 'g')) || []).length >= 2, true)
 }))
 
 test('--words: an untracked file is not scanned', () => withRepo(() => {}, (dir) => {
@@ -202,4 +210,37 @@ test('--words with no file is an error', () => withRepo(() => {}, (dir) => {
 
 test('--words: regex characters in a phrase are literal', () => withRepo((d) => put(d, 'a.txt', 'abc\n'), (dir) => {
   assert.equal(check(dir, '--words', wordsFile(dir, 'a.c\n')).status, 0)
+}))
+
+test('--words: a repo with no commits is a problem, not a pass', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'handoff-check-'))
+  try {
+    put(dir, 'a.txt', 'plain\n')
+    git(dir, 'init', '-q')
+    git(dir, 'add', '-A')
+    fails(check(dir, '--words', wordsFile(dir, 'harborlight\n')), /commit/i)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('--words: a tracked file deleted from disk is a problem', () => withRepo((d) => put(d, 'gone.txt', 'x\n'), (dir) => {
+  rmSync(join(dir, 'gone.txt'))
+  const r = check(dir, '--words', wordsFile(dir, 'harborlight\n'))
+  fails(r, /could not be read/i)
+  assert.doesNotMatch(r.stdout, /harborlight/i)
+}))
+
+test('--words: a UTF-16 file cannot be read as text and is a problem', () => withRepo((d) => {
+  writeFileSync(join(d, 'u16.txt'), Buffer.from('\ufeffharborlight\n', 'utf16le'))
+}, (dir) => {
+  const r = check(dir, '--words', wordsFile(dir, 'harborlight\n'))
+  fails(r, /not text/i)
+  assert.doesNotMatch(r.stdout + r.stderr, /harborlight/i)
+}))
+
+test('--words: PNG and JPEG files with NUL bytes are skipped', () => withRepo((d) => {
+  writeFileSync(join(d, 'a.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]))
+  writeFileSync(join(d, 'b.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0]))
+}, (dir) => {
+  const r = check(dir, '--words', wordsFile(dir, 'harborlight\n'))
+  assert.equal(r.status, 0, r.stdout)
 }))

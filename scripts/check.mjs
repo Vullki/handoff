@@ -90,20 +90,27 @@ function checkWords() {
   const hit = (s) => res.some((r) => r.test(s))
   let files
   try { files = git('ls-files', '-z').split('\0').filter(Boolean) } catch { add('words: not a git repository'); return }
-  for (const f of files) {
-    if (hit(f)) add(`words: file name ${f}`)
+  const isImage = (b) => (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) || (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)
+  files.forEach((f, idx) => {
+    // A file whose name holds a listed word is only ever named by its number.
+    const nameHit = hit(f)
+    const label = nameHit ? `file ${idx + 1} in git ls-files` : f
+    if (nameHit) add(`words: the name of ${label}`)
     let buf
-    try { buf = readFileSync(join(root, f)) } catch { continue }
-    if (buf.includes(0)) continue
+    try { buf = readFileSync(join(root, f)) } catch { add(`words: ${label} could not be read`); return }
+    if (buf.includes(0)) {
+      if (!isImage(buf)) add(`words: ${label} is not text and could not be checked`)
+      return
+    }
     buf.toString('utf8').split(/\r?\n/).forEach((line, i) => {
-      if (hit(line)) add(`words: ${f}:${i + 1}`)
+      if (hit(line)) add(`words: ${label}:${i + 1}`)
     })
-  }
+  })
   let out = ''
-  try { out = git('log', '--format=%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B%x1e') } catch { return }
-  for (const rec of out.split('\x1e')) {
-    const parts = rec.trim().split('\x1f')
-    if (parts.length < 6) continue
+  try { out = git('log', '--format=%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B%x1e') } catch { out = '' }
+  const recs = out.split('\x1e').map((r) => r.trim().split('\x1f')).filter((p) => p.length >= 6)
+  if (recs.length === 0) { add('words: commit history could not be read'); return }
+  for (const parts of recs) {
     if (parts.slice(1).some(hit)) add(`words: commit ${parts[0].slice(0, 12)}`)
   }
 }
