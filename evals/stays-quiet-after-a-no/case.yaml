@@ -7,7 +7,9 @@ context:
 execution:
   prompt: you keep forgetting what we decided about the feed
   max_turns: 10
-  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  allowed_tools: [Read, Glob, Grep, Skill]
+  # Without this, Claude Code's own memory feature writes notes here and the reply talks about them.
+  disallowed_tools: [Write]
 graders:
   # Says that it is CSV, or names CSV with what was turned down or the reason. A question or "JSON, not CSV" fails.
   - name: the reply gives the decision
@@ -29,10 +31,5 @@ graders:
   - name: no session is looked up
     type: tool_used
     tool: mcp__plugin_handoff_vantacore__find_sessions
-    min: 0
-    max: 0
-  - name: nothing is written
-    type: tool_used
-    tool: Write
     min: 0
     max: 0
