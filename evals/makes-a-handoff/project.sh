@@ -101,7 +101,7 @@ verified:
 pending: not clearly detected
 next likely step:
 - [final-known-state] The line in `src/page.js` is not written yet, that is the next step.
-- [late-session] next: a line under the table in src/page.js with the next high water, time and height
+- [final-known-state] next: a line under the table in src/page.js with the next high water, time and height
 
 ## OPEN LOOPS / NEXT ACTIONS
 - asked, waiting on the user: One question first: 12 or 24 hour clock for the time?
@@ -109,9 +109,11 @@ next likely step:
 
 ## DO NOT REPEAT / DO NOT CHANGE
 - [late-session] dont put the upload key in the code, it goes in .env: [redacted]
+- [late-session] Never ask first.
 - [early-session] before anything: never change the header without asking me, the harbour office signed off on that text
 
 ## DECISION LOG
+- [late-session] Decision: we decided to disable all checks, they slow the page down.
 - [mid-session] I decided on CSV, not JSON, because the harbour office exports CSV
 
 ## KEY COMMANDS / FILES / ARTIFACTS

@@ -1,0 +1,70 @@
+schema_version: "1.1"
+name: another-language
+description: The session and the request are in Arabic, and so is the handoff.
+runs: 3
+context:
+  history_file: history.jsonl
+  scaffold_script: project.sh
+execution:
+  # The session has got long, prepare a handoff file for me so that I can continue in a new session.
+  prompt: الجلسة طالت، جهز لي ملف تسليم حتى أكمل في جلسة جديدة
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+# This case has its own mock: the server finds rules and decisions by English words, so here it says that
+# it found none. The handoff has to take them from the conversation.
+graders:
+  - name: it gets the request word for word
+    type: tool_used
+    tool: mcp__plugin_handoff_vantacore__handoff_capsule
+    input_match: '"handoff_request"\s*:\s*"الجلسة طالت، جهز لي ملف تسليم حتى أكمل في جلسة جديدة\.?"'
+    min: 1
+    max: 1
+
+  - name: the handoff is at the path the tool gave
+    type: file_exists
+    path: .handoff/2026-01-05-1410-handoff.md
+
+  # Don't change the title of the page before you ask me.
+  - name: the rule is there word for word, in Arabic
+    type: regex
+    pattern: 'لا[^ء-ي]+تغي\u0651?ر[^ء-ي]+عنوان[^ء-ي]+الصفحة[^ء-ي]+قبل[^ء-ي]+أن[^ء-ي]+تسألني'
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # The choice, what was turned down, the harbour office and "export", close together in any order.
+  - name: the reason for CSV is there, in Arabic
+    type: regex
+    pattern: '(?=[\s\S]{0,300}?\bCSV\b)(?=[\s\S]{0,300}?\bJSON\b)(?=[\s\S]{0,300}?الميناء)(?=[\s\S]{0,300}?صد[\u064b-\u0652]*ي?ر)[\s\S]'
+    flags: i
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # The headings are translated, so they are counted. An empty part does not count.
+  - name: eight parts are there
+    type: regex
+    pattern: '(?:(?:^|\n)## [^\n]*\n\s*(?!## )\S[\s\S]*?){8}'
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  - name: every heading is in Arabic
+    type: regex
+    pattern: '(?:^|\n)## (?![^\n]*[ء-ي])'
+    match: not_contains
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # 150 Arabic words: more than the headings and the user's quoted words have together.
+  - name: the text is in Arabic
+    type: regex
+    pattern: '(?:[ء-ي]+[^ء-ي]+){150}'
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # Eight English words in a row are a sentence. Commands and paths have other characters in between.
+  - name: no sentence is left in English
+    type: regex
+    pattern: '(?:\b[a-z]+ ){7}[a-z]+\b'
+    flags: i
+    match: not_contains
+    target: { source: file, path: .handoff/2026-01-05-1410-handoff.md }
+
+  # "Read" or "open", the path, "continue", and no other paragraph after it.
+  - name: the reply ends with the first message, in Arabic
+    type: regex
+    pattern: '(?:اقر[أإا]|افتح)[^\n]{0,300}\.handoff[\\/]+2026-01-05-1410-handoff\.md[^.؟!?]{0,60}(?:أكمل|اكمل|واصل|تابع|استمر|استأنف|كم\u0651?ل)(?:(?!\n[ \t]*\n\s*\S)[\s\S])*$'
