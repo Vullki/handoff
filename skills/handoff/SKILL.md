@@ -1,7 +1,7 @@
 ---
 name: handoff
 description: Use when the user asks for a handoff, wants to continue in a new session or chat, or says yes to your offer of one. Offer one yourself the first time the user says you forget, repeat yourself or are slow, you ask something they already answered, you contradict an earlier decision, or the session was compacted. To offer, answer the user first, then end that same reply with one line, such as "Want a handoff, so a new session can pick up from here?" You can offer without opening this skill. Offer once per session. If the conversation already holds an offer, do not bring it up again, whatever the user said to it. Never start without a yes. The skill writes one file that lets a new session continue as if nothing ended, and gives the user the message to start it with.
-allowed-tools: mcp__plugin_handoff_vantacore__handoff_capsule mcp__plugin_handoff_vantacore__find_sessions Bash(git status *) Bash(git log *) Bash(git check-ignore *)
+allowed-tools: mcp__plugin_handoff_vantacore__handoff_capsule mcp__plugin_handoff_vantacore__find_sessions Bash(git check-ignore *)
 ---
 
 # Handoff

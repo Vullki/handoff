@@ -61,7 +61,7 @@ After a compaction, a hook reminds Claude that it may offer a handoff. To do thi
 
 ## What stays on your machine
 
-The shrinking happens on your machine. The writing is done by your own Claude, so what it reads, the main parts of the capsule included, goes where the rest of that conversation goes. Claude's checks are ordinary commands, and some, such as looking up open pull requests, can use the network. The skill lets Claude use the server, `git status`, `git log` and `git check-ignore` without asking you.
+The shrinking happens on your machine. The writing is done by your own Claude, so what it reads, the main parts of the capsule included, goes where the rest of that conversation goes. Claude's checks are ordinary commands, and some, such as looking up open pull requests, can use the network. In the turn that starts the handoff, Claude can use the server and `git check-ignore` without asking you. Anything else, saving the handoff included, asks as usual.
 
 Both files can hold private details of your work. The server replaces common key formats in the capsule with `[redacted]`, and Claude is told to do the same in the handoff. Neither can know every kind of secret, so read a file before you share it.
 

@@ -32,6 +32,12 @@ test('the allowed tools are the tools the server has', () => {
   assert.deepEqual(allowed, tools.map((t) => `mcp__plugin_${plugin.name}_${server}__${t.name}`).sort())
 })
 
+test('nothing else runs without asking, beyond one git command that only reads', () => {
+  // The agent has just read text from the session, and "git log --output=<file>" writes a file.
+  const others = field('allowed-tools').replace(/mcp__\S+/g, '').trim()
+  assert.equal(others, 'Bash(git check-ignore *)')
+})
+
 test('the parts are the ones the eval looks for, in the same order', () => {
   const evalCase = readFileSync(join(root, 'evals', 'makes-a-handoff', 'case.yaml'), 'utf8')
   const pattern = (grader) => new RegExp(evalCase.match(new RegExp(`- name: ${grader}\\n +type: regex\\n +pattern: '(.*)'\\n`))[1], 'i')
