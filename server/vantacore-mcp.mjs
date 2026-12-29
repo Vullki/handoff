@@ -696,14 +696,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count = units;
+  let count2 = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count--;
+      count2--;
       i++;
     }
   }
-  return count;
+  return count2;
 }
 function getLengthableOrigin(input) {
   if (Array.isArray(input))
@@ -1242,17 +1242,17 @@ var validateAsync = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse3(schema, value, ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var _decode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse3(schema, value, _ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
@@ -2288,14 +2288,14 @@ var $ZodNever = /* @__PURE__ */ $constructor("$ZodNever", (inst, def) => {
     return payload;
   };
 });
-function capSize(inst, size) {
+function capSize(inst, size2) {
   const caps = sizeCaps(inst._zod.def.checks);
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse3 = inst._zod.parse;
+  const parse4 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
-    const n = size(payload.value);
+    const n = size2(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
       for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
         if (n > max && ch._zod.def.when(payload)) {
@@ -2307,7 +2307,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse3(payload, ctx);
+    return parse4(payload, ctx);
   };
 }
 var arraySize = (input) => Array.isArray(input) ? input.length : -1;
@@ -2489,7 +2489,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject3 = isObject;
+  const isObject4 = isObject;
   const catchall = def.catchall;
   let value;
   const memo4 = globalConfig.memoizer;
@@ -2497,7 +2497,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input = payload.value;
-    if (!isObject3(input)) {
+    if (!isObject4(input)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -2633,7 +2633,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject3 = isObject;
+  const isObject4 = isObject;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -2642,7 +2642,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input = payload.value;
-    if (!isObject3(input)) {
+    if (!isObject4(input)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -6714,16 +6714,16 @@ var BAGGAGE_META_KEY = "baggage";
 var JSONRPC_VERSION = "2.0";
 var MAX_ISSUES = 10;
 function limitIssues(schema) {
-  let count = 0;
+  let count2 = 0;
   let limited;
   function build2() {
     const def = schema._zod.def;
     const item = def.type === "array" ? def.element : def.valueType;
     const counted = clone(item);
     counted._zod.run = (payload, ctx) => {
-      if (count >= MAX_ISSUES) return payload;
+      if (count2 >= MAX_ISSUES) return payload;
       const result = item._zod.run(payload, ctx);
-      count += result.issues.length;
+      count2 += result.issues.length;
       return result;
     };
     return clone(schema, {
@@ -6732,11 +6732,11 @@ function limitIssues(schema) {
     });
   }
   schema._zod.run = (payload, ctx) => {
-    const outer = count;
-    count = 0;
+    const outer = count2;
+    count2 = 0;
     try {
       const result = (limited ??= build2())._zod.run(payload, ctx);
-      if (count >= MAX_ISSUES) {
+      if (count2 >= MAX_ISSUES) {
         if (result.issues.length === 0) result.issues.push({
           code: "custom",
           input: payload.value
@@ -6745,7 +6745,7 @@ function limitIssues(schema) {
       }
       return result;
     } finally {
-      count = outer;
+      count2 = outer;
     }
   };
   return schema;
@@ -8775,16 +8775,16 @@ function modernProtocolVersions(versions) {
 }
 var MAX_ISSUES2 = 10;
 function limitIssues2(schema) {
-  let count = 0;
+  let count2 = 0;
   let limited;
   function build$2() {
     const def = schema._zod.def;
     const item = def.type === "array" ? def.element : def.valueType;
     const counted = clone(item);
     counted._zod.run = (payload, ctx) => {
-      if (count >= MAX_ISSUES2) return payload;
+      if (count2 >= MAX_ISSUES2) return payload;
       const result = item._zod.run(payload, ctx);
-      count += result.issues.length;
+      count2 += result.issues.length;
       return result;
     };
     return clone(schema, {
@@ -8793,11 +8793,11 @@ function limitIssues2(schema) {
     });
   }
   schema._zod.run = (payload, ctx) => {
-    const outer = count;
-    count = 0;
+    const outer = count2;
+    count2 = 0;
     try {
       const result = (limited ??= build$2())._zod.run(payload, ctx);
-      if (count >= MAX_ISSUES2) {
+      if (count2 >= MAX_ISSUES2) {
         if (result.issues.length === 0) result.issues.push({
           code: "custom",
           input: payload.value
@@ -8806,7 +8806,7 @@ function limitIssues2(schema) {
       }
       return result;
     } finally {
-      count = outer;
+      count2 = outer;
     }
   };
   return schema;
@@ -13066,8 +13066,8 @@ var require_content_type = /* @__PURE__ */ __commonJSMin(((exports) => {
   var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
   var QESC_REGEXP = /\\([\u000b\u0020-\u00ff])/g;
   var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-  exports.parse = parse3;
-  function parse3(string3) {
+  exports.parse = parse4;
+  function parse4(string3) {
     if (!string3) throw new TypeError("argument string is required");
     var header = typeof string3 === "object" ? getcontenttype(string3) : string3;
     if (typeof header !== "string") throw new TypeError("argument string is required to be a string");
@@ -15688,15 +15688,15 @@ var require_resolve = /* @__PURE__ */ __commonJSMin(((exports) => {
     return false;
   }
   function countKeys(schema) {
-    let count = 0;
+    let count2 = 0;
     for (const key in schema) {
       if (key === "$ref") return Infinity;
-      count++;
+      count2++;
       if (SIMPLE_INLINED.has(key)) continue;
-      if (typeof schema[key] == "object") (0, util_1.eachItem)(schema[key], (sch) => count += countKeys(sch));
-      if (count === Infinity) return Infinity;
+      if (typeof schema[key] == "object") (0, util_1.eachItem)(schema[key], (sch) => count2 += countKeys(sch));
+      if (count2 === Infinity) return Infinity;
     }
-    return count;
+    return count2;
   }
   function getFullPath(resolver, id = "", normalize) {
     if (normalize !== false) id = normalizeId(id);
@@ -16500,8 +16500,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (bestLength < 2) return hextets.join(":");
     const head = hextets.slice(0, bestStart).join(":");
-    const tail = hextets.slice(bestStart + bestLength).join(":");
-    return head + "::" + tail;
+    const tail2 = hextets.slice(bestStart + bestLength).join(":");
+    return head + "::" + tail2;
   }
   function normalizeIPv6Address(input) {
     const compression = input.indexOf("::");
@@ -17062,7 +17062,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   }
   function normalize(uri, options) {
     if (typeof uri === "string") uri = normalizeString(uri, options);
-    else if (typeof uri === "object") uri = parse3(serialize(uri, options), options);
+    else if (typeof uri === "object") uri = parse4(serialize(uri, options), options);
     return uri;
   }
   function resolve2(baseURI, relativeURI, options) {
@@ -17084,8 +17084,8 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   function resolveComponent(base, relative3, options, skipNormalization) {
     const target = {};
     if (!skipNormalization) {
-      base = parse3(serialize(base, options), options);
-      relative3 = parse3(serialize(relative3, options), options);
+      base = parse4(serialize(base, options), options);
+      relative3 = parse4(serialize(relative3, options), options);
     }
     options = options || {};
     if (!options.tolerant && relative3.scheme) {
@@ -17334,7 +17334,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
       malformedScheme
     };
   }
-  function parse3(uri, opts) {
+  function parse4(uri, opts) {
     return parseWithStatus(uri, opts).parsed;
   }
   function normalizeString(uri, opts) {
@@ -17369,7 +17369,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     resolveComponent,
     equal,
     serialize,
-    parse: parse3
+    parse: parse4
   };
   module.exports = fastUri;
   module.exports.default = fastUri;
@@ -18688,10 +18688,10 @@ var require_contains = /* @__PURE__ */ __commonJSMin(((exports) => {
       cxt.result(valid, () => cxt.reset());
       function validateItemsWithCount() {
         const schValid = gen.name("_valid");
-        const count = gen.let("count", 0);
-        validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
+        const count2 = gen.let("count", 0);
+        validateItems(schValid, () => gen.if(schValid, () => checkLimits(count2)));
       }
-      function validateItems(_valid, block) {
+      function validateItems(_valid, block2) {
         gen.forRange("i", 0, len, (i) => {
           cxt.subschema({
             keyword: "contains",
@@ -18699,16 +18699,16 @@ var require_contains = /* @__PURE__ */ __commonJSMin(((exports) => {
             dataPropType: util_1.Type.Num,
             compositeRule: true
           }, _valid);
-          block();
+          block2();
         });
       }
-      function checkLimits(count) {
-        gen.code((0, codegen_1._)`${count}++`);
-        if (max === void 0) gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true).break());
+      function checkLimits(count2) {
+        gen.code((0, codegen_1._)`${count2}++`);
+        if (max === void 0) gen.if((0, codegen_1._)`${count2} >= ${min}`, () => gen.assign(valid, true).break());
         else {
-          gen.if((0, codegen_1._)`${count} > ${max}`, () => gen.assign(valid, false).break());
+          gen.if((0, codegen_1._)`${count2} > ${max}`, () => gen.assign(valid, false).break());
           if (min === 1) gen.assign(valid, true);
-          else gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true));
+          else gen.if((0, codegen_1._)`${count2} >= ${min}`, () => gen.assign(valid, true));
         }
       }
     }
@@ -21969,23 +21969,23 @@ function discoverAdvertisedCapabilities(capabilities) {
   return { ...capabilities };
 }
 function toolInputElementCount(value, max) {
-  let count = 0;
+  let count2 = 0;
   const stack = [value];
   while (stack.length > 0) {
     const node2 = stack.pop();
     if (node2 === null || typeof node2 !== "object") continue;
     if (Array.isArray(node2)) for (const child of node2) {
-      if (++count > max) return count;
+      if (++count2 > max) return count2;
       if (child !== null && typeof child === "object") stack.push(child);
     }
     else for (const key in node2) {
       if (!Object.prototype.hasOwnProperty.call(node2, key)) continue;
-      if (++count > max) return count;
+      if (++count2 > max) return count2;
       const child = node2[key];
       if (child !== null && typeof child === "object") stack.push(child);
     }
   }
-  return count;
+  return count2;
 }
 function resolveMaxToolInputElements(value) {
   if (value === void 0 || value === Infinity) return void 0;
@@ -23408,16 +23408,16 @@ var squash = (text, limit) => {
   const flat = text.replace(/\s+/g, " ").trim();
   return flat.length <= limit ? flat : `${flat.slice(0, limit)} \u2026`;
 };
-var screenshots = (count) => `[${count} screenshot${count === 1 ? "" : "s"}]`;
+var screenshots = (count2) => `[${count2} screenshot${count2 === 1 ? "" : "s"}]`;
 var humanText = (content) => {
   if (typeof content === "string") return { text: redactSecrets(content.replace(REMINDER, "")).trim(), images: 0 };
   const texts = [];
   let images = 0;
   if (Array.isArray(content)) {
-    for (const block of content) {
-      if (!isObject2(block)) continue;
-      if (block.type === "text" && typeof block.text === "string") texts.push(block.text);
-      else if (block.type === "image") images += 1;
+    for (const block2 of content) {
+      if (!isObject2(block2)) continue;
+      if (block2.type === "text" && typeof block2.text === "string") texts.push(block2.text);
+      else if (block2.type === "image") images += 1;
     }
   }
   return { text: redactSecrets(texts.join("\n").replace(REMINDER, "")).trim(), images };
@@ -23477,12 +23477,12 @@ var gitEvidence = (full, summary, toolName) => {
   }
   return kept.length ? ` | ${kept.join(" | ")}` : "";
 };
-var resultSummary = (block, toolName = "tool") => {
+var resultSummary = (block2, toolName = "tool") => {
   const parts = [];
   let images = 0;
-  if (typeof block.content === "string") parts.push(block.content);
-  else if (Array.isArray(block.content)) {
-    for (const item of block.content) {
+  if (typeof block2.content === "string") parts.push(block2.content);
+  else if (Array.isArray(block2.content)) {
+    for (const item of block2.content) {
       if (!isObject2(item)) continue;
       if (item.type === "image") images += 1;
       else if (item.type === "text" && typeof item.text === "string") parts.push(item.text);
@@ -23529,21 +23529,21 @@ var claudeCodeJsonlToTranscript = (text) => {
       queued.clear();
       if (isObject2(entry.message) && entry.message.model === "<synthetic>") continue;
       if (!Array.isArray(content)) continue;
-      for (const block of content) {
-        if (!isObject2(block)) continue;
-        if (block.type === "text" && typeof block.text === "string" && block.text.trim()) {
-          const prose = redactSecrets(block.text.replace(INSIGHT, "").replace(INSIGHT_HEADER, "")).trim();
-          if (prose) turn("assistant").push({ text: prose });
-        } else if (block.type === "tool_use") {
-          const name = typeof block.name === "string" ? block.name : "tool";
-          const target = toolTarget(block.input);
+      for (const block2 of content) {
+        if (!isObject2(block2)) continue;
+        if (block2.type === "text" && typeof block2.text === "string" && block2.text.trim()) {
+          const prose2 = redactSecrets(block2.text.replace(INSIGHT, "").replace(INSIGHT_HEADER, "")).trim();
+          if (prose2) turn("assistant").push({ text: prose2 });
+        } else if (block2.type === "tool_use") {
+          const name = typeof block2.name === "string" ? block2.name : "tool";
+          const target = toolTarget(block2.input);
           const part = { text: `exec: ${name}${target ? ` ${target}` : ""}`, toolName: name };
-          if (typeof block.id === "string") {
-            part.toolId = block.id;
-            openCalls.set(block.id, part);
+          if (typeof block2.id === "string") {
+            part.toolId = block2.id;
+            openCalls.set(block2.id, part);
           }
           turn("assistant").push(part);
-          const saved = memoryWrite(name, block.input);
+          const saved = memoryWrite(name, block2.input);
           if (saved) turn("assistant").push({ text: `Saved to memory (${saved.base}):
 ${saved.body}` });
           stats.toolCalls += 1;
@@ -23551,12 +23551,12 @@ ${saved.body}` });
       }
       continue;
     }
-    const results = Array.isArray(content) ? content.filter((block) => isObject2(block) && block.type === "tool_result") : [];
+    const results = Array.isArray(content) ? content.filter((block2) => isObject2(block2) && block2.type === "tool_result") : [];
     if (results.length) {
-      for (const block of results) {
-        const id = typeof block.tool_use_id === "string" ? block.tool_use_id : "";
+      for (const block2 of results) {
+        const id = typeof block2.tool_use_id === "string" ? block2.tool_use_id : "";
         const call = openCalls.get(id);
-        const json = JSON.stringify({ ok: block.is_error !== true, tool: call?.toolName ?? "tool", summary: resultSummary(block, call?.toolName) });
+        const json = JSON.stringify({ ok: block2.is_error !== true, tool: call?.toolName ?? "tool", summary: resultSummary(block2, call?.toolName) });
         if (call) {
           call.text += `
 ${json}`;
@@ -24739,16 +24739,16 @@ var Singularity = class {
     } else if (!codeReport.stored.length) {
       lines2.push("- no repeated command/prompt/code blocks met folding thresholds");
     }
-    for (const block of codeReport.stored) {
+    for (const block2 of codeReport.stored) {
       lines2.push(`[CODE stored 1x]:
 <<<CODE
-${block}
+${block2}
 >>>`);
     }
     if (codeReport.kept.length) {
       lines2.push("");
-      for (const block of codeReport.kept) {
-        lines2.push(block);
+      for (const block2 of codeReport.kept) {
+        lines2.push(block2);
         lines2.push("");
       }
     }
@@ -24818,8 +24818,8 @@ ${block}
       existing.variants.set(textValue, (existing.variants.get(textValue) ?? 0) + 1);
       candidateMap.set(key, existing);
     };
-    this.eachFencedBlock(text, (block) => {
-      if (this.isCodeFence(block) && block.length >= 12) addCandidate("CODE", block);
+    this.eachFencedBlock(text, (block2) => {
+      if (this.isCodeFence(block2) && block2.length >= 12) addCandidate("CODE", block2);
     });
     for (const match of text.match(/`[^`\n]+`/g) ?? []) {
       const inner = match.slice(1, -1).trim();
@@ -24837,18 +24837,18 @@ ${block}
         addCandidate("CMD", cleaned);
       }
     }
-    for (const block of this.splitCandidateBlocks(text)) {
-      if (block.length >= 180 && !block.startsWith("```")) {
-        addCandidate("PROMPT", block);
+    for (const block2 of this.splitCandidateBlocks(text)) {
+      if (block2.length >= 180 && !block2.startsWith("```")) {
+        addCandidate("PROMPT", block2);
       }
     }
     const entries = Array.from(candidateMap.values()).map((item) => {
       const variants = Array.from(item.variants.entries()).sort((a, b) => b[1] - a[1]);
-      const count = variants.reduce((total, [, occurrences]) => total + occurrences, 0);
+      const count2 = variants.reduce((total, [, occurrences]) => total + occurrences, 0);
       return {
         kind: item.kind,
         text: variants[0]?.[0] ?? "",
-        count,
+        count: count2,
         variants: variants.map(([variant]) => variant)
       };
     }).filter((entry) => {
@@ -24958,7 +24958,7 @@ ${this.cleanPathText(entry.text)}
   makeSegments(text) {
     const normalized = text.replace(/\r\n/g, "\n");
     const protectedFences = this.protectFencedCode(normalized);
-    const candidates = protectedFences.text.split(/\n{2,}|(?<=\.)\s+(?=(?:User|Assistant|Agent|System|Human)\b)/).flatMap((block) => this.splitOversizedBlock(block, 1800)).map((block) => this.restoreProtected(block, protectedFences.blocks).trim()).filter((block) => block.length >= 12);
+    const candidates = protectedFences.text.split(/\n{2,}|(?<=\.)\s+(?=(?:User|Assistant|Agent|System|Human)\b)/).flatMap((block2) => this.splitOversizedBlock(block2, 1800)).map((block2) => this.restoreProtected(block2, protectedFences.blocks).trim()).filter((block2) => block2.length >= 12);
     const fallback = candidates.length ? candidates : this.splitOversizedBlock(normalized, 1200);
     const total = fallback.length;
     let cursor = 0;
@@ -24978,10 +24978,10 @@ ${this.cleanPathText(entry.text)}
   }
   splitCandidateBlocks(text) {
     const protectedFences = this.protectFencedCode(text.replace(/\r\n/g, "\n"));
-    return protectedFences.text.split(/\n{2,}/).flatMap((block) => this.splitOversizedBlock(block, 2200)).map((block) => this.restoreProtected(block, protectedFences.blocks).trim()).filter((block) => block.length >= 80);
+    return protectedFences.text.split(/\n{2,}/).flatMap((block2) => this.splitOversizedBlock(block2, 2200)).map((block2) => this.restoreProtected(block2, protectedFences.blocks).trim()).filter((block2) => block2.length >= 80);
   }
-  splitOversizedBlock(block, maxLength) {
-    const trimmed = block.trim();
+  splitOversizedBlock(block2, maxLength) {
+    const trimmed = block2.trim();
     if (trimmed.length <= maxLength) return trimmed ? [trimmed] : [];
     const pieces = [];
     let cursor = 0;
@@ -25234,10 +25234,10 @@ ${this.cleanPathText(entry.text)}
       if (TECH_LANG_NAMES.has(word)) continue;
       counts.set(word, (counts.get(word) ?? 0) + 1);
     }
-    const ranked = [...counts.entries()].filter(([, count]) => count >= minCount);
+    const ranked = [...counts.entries()].filter(([, count2]) => count2 >= minCount);
     const evidenced = ranked.filter(([word]) => hasEvidence(word));
     const pool = evidenced.length ? evidenced : ranked;
-    const chosen = pool.map(([word, count]) => [word, hasEvidence(word) ? count * 3 : count]).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length || a[0].localeCompare(b[0])).slice(0, MAX_CLUSTERS).map(([word]) => word);
+    const chosen = pool.map(([word, count2]) => [word, hasEvidence(word) ? count2 * 3 : count2]).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length || a[0].localeCompare(b[0])).slice(0, MAX_CLUSTERS).map(([word]) => word);
     return chosen.filter((word) => !chosen.some((other) => other !== word && other.startsWith(word)));
   }
   detectTopicScores(segments, topics) {
@@ -25313,12 +25313,12 @@ ${this.cleanPathText(entry.text)}
     let bestSegments = 1;
     for (const marker of TIMELINE_ORDER) {
       const score = scores.get(marker) ?? 0;
-      const count = segmentsPerMarker.get(marker) ?? 0;
-      if (score <= 0 || count <= 0) continue;
-      if (score * bestSegments >= bestScore * count) {
+      const count2 = segmentsPerMarker.get(marker) ?? 0;
+      if (score <= 0 || count2 <= 0) continue;
+      if (score * bestSegments >= bestScore * count2) {
         best = marker;
         bestScore = score;
-        bestSegments = count;
+        bestSegments = count2;
       }
     }
     return best;
@@ -25535,8 +25535,8 @@ ${this.cleanPathText(entry.text)}
         continue;
       }
       const end = this.consumeToolBlock(lines2, index, allowance);
-      const block = lines2.slice(index, end).join("\n");
-      const summary = /\bresult\s*:/i.test(block) ? this.resultSummary(block) : this.toolCallSummary(block);
+      const block2 = lines2.slice(index, end).join("\n");
+      const summary = /\bresult\s*:/i.test(block2) ? this.resultSummary(block2) : this.toolCallSummary(block2);
       if (summary) summaries.push(summary);
       index = end;
     }
@@ -25605,14 +25605,14 @@ ${this.cleanPathText(entry.text)}
     let depth = 0;
     let inString = false;
     let broken = false;
-    const count = (line) => {
+    const count2 = (line) => {
       const found = allowance ? this.jsonBrackets(line, depth, inString) : { ...this.rawBrackets(line), inString: false, broken: false };
       depth += found.opens - found.closes;
       broken ||= found.broken || found.inString && depth <= 0;
       inString = found.inString;
       return found;
     };
-    count(first);
+    count2(first);
     if (broken) return null;
     let sawJson = /[{[]/.test(first);
     let index = start + 1;
@@ -25647,7 +25647,7 @@ ${this.cleanPathText(entry.text)}
           const json = /^[[{]/.test(rest) || rest.length === 0 && (next.startsWith("{") || next.startsWith("["));
           if (!json) break;
         }
-        count(raw);
+        count2(raw);
         if (broken) return null;
         if (/[{[]/.test(raw)) sawJson = true;
         index += 1;
@@ -25655,7 +25655,7 @@ ${this.cleanPathText(entry.text)}
         continue;
       }
       const wasOpen = depth > 0;
-      const { opens, closes } = count(raw);
+      const { opens, closes } = count2(raw);
       if (broken) return null;
       const jsonToken = opens > 0 || closes > 0 || /^[[\]"'{},]/.test(trimmed) || /^\s+\S/.test(raw);
       if (!jsonToken && !wasOpen) break;
@@ -25946,16 +25946,16 @@ ${this.cleanPathText(entry.text)}
     if (raw.includes("\n")) return raw;
     return raw.replace(/\\n/g, "\n");
   }
-  fenceLines(block) {
-    return this.fenceText(block).replace(/\n+$/, "").split("\n");
+  fenceLines(block2) {
+    return this.fenceText(block2).replace(/\n+$/, "").split("\n");
   }
-  fenceParts(block) {
-    const lines2 = this.fenceLines(block);
+  fenceParts(block2) {
+    const lines2 = this.fenceLines(block2);
     const lang = (lines2[0] ?? "").trim().replace(/^`+/, "").trim().toLowerCase();
     return { lang, body: lines2.slice(1, -1).join("\n") };
   }
-  isCodeFence(block) {
-    const { lang, body } = this.fenceParts(block);
+  isCodeFence(block2) {
+    const { lang, body } = this.fenceParts(block2);
     if (lang) return true;
     const trimmed = body.trim();
     if (!trimmed) return false;
@@ -26030,8 +26030,8 @@ ${this.cleanPathText(entry.text)}
     const prev = this.nearestNonBlank(text, lineStart, -1);
     const next = this.nearestNonBlank(text, end, 1);
     const jsonEnd = /^[}\]][,;]?$/.test(prev) || /^[{[]/.test(prev) && /[}\]]\s*$/.test(prev);
-    const tail = text.slice(Math.max(0, lineStart - 4e3), lineStart);
-    const opensAfter = this.isRoleHeader(prev) || jsonEnd && /^[ \t]*result\s*:/im.test(tail);
+    const tail2 = text.slice(Math.max(0, lineStart - 4e3), lineStart);
+    const opensAfter = this.isRoleHeader(prev) || jsonEnd && /^[ \t]*result\s*:/im.test(tail2);
     const closesBefore = this.isRoleHeader(next) || this.isToolCallHeader(next) || this.isExportFooter(next);
     return opensAfter && closesBefore;
   }
@@ -26183,8 +26183,8 @@ ${this.cleanPathText(entry.text)}
           let marks = 0;
           while (value[cursor + marks] === "`") marks += 1;
           const after = cursor + marks;
-          const tail = value[after] ?? "";
-          if (marks >= ticks && (tail === "" || tail === "\n" || tail === "\r" || /\s/.test(tail))) {
+          const tail2 = value[after] ?? "";
+          if (marks >= ticks && (tail2 === "" || tail2 === "\n" || tail2 === "\r" || /\s/.test(tail2))) {
             closeAt = cursor;
             cursor = after;
             break;
@@ -26202,8 +26202,8 @@ ${this.cleanPathText(entry.text)}
     }
     return found;
   }
-  isCommandFence(block) {
-    const { lang, body } = this.fenceParts(block);
+  isCommandFence(block2) {
+    const { lang, body } = this.fenceParts(block2);
     if (["bash", "sh", "shell", "zsh", "powershell", "ps1", "pwsh", "cmd", "bat", "console"].includes(lang)) return true;
     const lines2 = body.split("\n").map((line) => line.trim()).filter(Boolean);
     if (!lines2.length) return false;
@@ -26217,9 +26217,9 @@ ${this.cleanPathText(entry.text)}
     }
     return blocks;
   }
-  keepCodeBlock(start, length, block, text) {
+  keepCodeBlock(start, length, block2, text) {
     if (length > 0 && start / length >= 0.9) return true;
-    if (this.isCommandFence(block)) return true;
+    if (this.isCommandFence(block2)) return true;
     const context3 = text.slice(Math.max(0, start - 400), start);
     if (/\b(?:decision|decided)\b/i.test(context3)) return true;
     if (/\b(?:final state|final-known-state)\b/i.test(context3)) return true;
@@ -26232,8 +26232,8 @@ ${this.cleanPathText(entry.text)}
       fold.entries.filter((entry) => entry.kind === "CODE").map((entry) => this.normalizeForDedupe("CODE", entry.text))
     );
     const groups = /* @__PURE__ */ new Map();
-    for (const block of blocks) {
-      const key = this.normalizeForDedupe("CODE", block.text);
+    for (const block2 of blocks) {
+      const key = this.normalizeForDedupe("CODE", block2.text);
       groups.set(key, (groups.get(key) ?? 0) + 1);
     }
     const kept = [];
@@ -26243,26 +26243,26 @@ ${this.cleanPathText(entry.text)}
     let keptCount = 0;
     let foldedCount = 0;
     let droppedCount = 0;
-    for (const block of blocks) {
-      const key = this.normalizeForDedupe("CODE", block.text);
+    for (const block2 of blocks) {
+      const key = this.normalizeForDedupe("CODE", block2.text);
       if ((groups.get(key) ?? 0) >= 2 && foldedKeys.has(key)) {
         foldedCount += 1;
         continue;
       }
-      if (this.keepCodeBlock(block.start, normalized.length, block.text, normalized)) {
+      if (this.keepCodeBlock(block2.start, normalized.length, block2.text, normalized)) {
         if (!seenKept.has(key)) {
           seenKept.add(key);
-          kept.push(this.presentKeptBlock(block.text));
+          kept.push(this.presentKeptBlock(block2.text));
           keptCount += 1;
         } else {
           droppedCount += 1;
         }
         continue;
       }
-      if (this.fenceParts(block.text).lang) {
+      if (this.fenceParts(block2.text).lang) {
         if (!seenStored.has(key)) {
           seenStored.add(key);
-          stored.push(block.text);
+          stored.push(block2.text);
         }
         foldedCount += 1;
         continue;
@@ -26279,18 +26279,18 @@ ${this.cleanPathText(entry.text)}
       droppedCount
     };
   }
-  presentKeptBlock(block) {
-    const lines2 = this.fenceLines(block);
+  presentKeptBlock(block2) {
+    const lines2 = this.fenceLines(block2);
     const body = lines2.slice(1, -1);
     const risky = body.some((line) => /^#{1,6}\s/.test(line.trim()) || /^`{3,}/.test(line.trim()));
-    if (!risky) return block;
+    if (!risky) return block2;
     let longest = 3;
     for (const line of lines2) {
       for (const run of line.match(/`+/g) ?? []) longest = Math.max(longest, run.length);
     }
     const fence = "`".repeat(longest + 1);
     return `${fence}
-${block}
+${block2}
 ${fence}`;
   }
   eachFencedBlock(text, onBlock) {
@@ -26361,7 +26361,7 @@ ${fence}`;
     return restored;
   }
   /** The smallest index in [from, count) whose key `__VANTA_FENCE_<index>__` occurs in the text; -1 when none does. */
-  nextFenceKey(text, from, count) {
+  nextFenceKey(text, from, count2) {
     const prefix = "__VANTA_FENCE_";
     let best = -1;
     for (let at = text.indexOf(prefix); at >= 0; at = text.indexOf(prefix, at + 1)) {
@@ -26370,7 +26370,7 @@ ${fence}`;
       const digits = text.slice(at + prefix.length, end);
       if (!digits || !text.startsWith("__", end)) continue;
       const index = Number(digits);
-      if (String(index) !== digits || index < from || index >= count) continue;
+      if (String(index) !== digits || index < from || index >= count2) continue;
       if (best < 0 || index < best) best = index;
     }
     return best;
@@ -26523,8 +26523,8 @@ ${fence}`;
   }
   latestWorkTurns(turns) {
     const usable = (turn) => {
-      const prose = this.stripNoise(this.turnProse(turn.text)).trim();
-      return prose.length > 0 && !this.isEmotionalNoise(prose);
+      const prose2 = this.stripNoise(this.turnProse(turn.text)).trim();
+      return prose2.length > 0 && !this.isEmotionalNoise(prose2);
     };
     for (let userIndex = turns.length - 1; userIndex >= 0; userIndex -= 1) {
       if (turns[userIndex].role !== "user" || !usable(turns[userIndex])) continue;
@@ -26575,10 +26575,10 @@ ${fence}`;
   }
   /** Cached by hasWorkSignal: keep it pure. */
   findWorkSignal(text) {
-    const prose = this.turnProse(text);
-    const plain = this.stripNoise(prose);
+    const prose2 = this.turnProse(text);
+    const plain = this.stripNoise(prose2);
     if (plain.trim() && this.hasConcreteArtifact(plain)) return true;
-    if (/```[^\n]*\n[\s\S]*?\b(?:export|import|def|class|function|const|let|return)\b/.test(prose)) return true;
+    if (/```[^\n]*\n[\s\S]*?\b(?:export|import|def|class|function|const|let|return)\b/.test(prose2)) return true;
     return false;
   }
   hasConcreteArtifact(plain) {
@@ -26620,9 +26620,9 @@ ${fence}`;
       return [line];
     }).join("\n");
   }
-  renderStopUser(text, tail = false) {
-    const prose = this.turnProse(text);
-    return tail ? this.capTail(prose, 600) : this.capVerbatim(prose, 600);
+  renderStopUser(text, tail2 = false) {
+    const prose2 = this.turnProse(text);
+    return tail2 ? this.capTail(prose2, 600) : this.capVerbatim(prose2, 600);
   }
   capTail(text, limit) {
     const trimmed = text.replace(/\n{3,}/g, "\n\n").trim();
@@ -26633,8 +26633,8 @@ ${fence}`;
   }
   stripExportChrome(text) {
     const start = Math.max(0, text.length - 4e3);
-    const tail = text.slice(start).replace(/\n[ \t]*-{5,}[ \t]*\n[\s\S]*chatboxai\.app[\s\S]*$/i, "").replace(/\n*<a\b[^>\n]*chatboxai\.app[\s\S]*$/i, "").replace(/\n[ \t]*-{3,}[ \t]*\n[\s\S]*powered by chatgpt exporter[\s\S]*$/i, "").replace(/\n[ \t]*powered by chatgpt exporter[\s\S]*$/i, "");
-    return `${text.slice(0, start)}${tail}`.replace(/https?:\/\/(?:www\.)?chatboxai\.app\S*/gi, "");
+    const tail2 = text.slice(start).replace(/\n[ \t]*-{5,}[ \t]*\n[\s\S]*chatboxai\.app[\s\S]*$/i, "").replace(/\n*<a\b[^>\n]*chatboxai\.app[\s\S]*$/i, "").replace(/\n[ \t]*-{3,}[ \t]*\n[\s\S]*powered by chatgpt exporter[\s\S]*$/i, "").replace(/\n[ \t]*powered by chatgpt exporter[\s\S]*$/i, "");
+    return `${text.slice(0, start)}${tail2}`.replace(/https?:\/\/(?:www\.)?chatboxai\.app\S*/gi, "");
   }
   extractTurns(text) {
     const fromJson = this.extractJsonTurns(text);
@@ -26708,10 +26708,10 @@ ${fence}`;
   }
   statedNextStep(assistant) {
     if (!assistant.trim()) return "";
-    const prose = this.turnProse(assistant);
-    const listed = this.nextStepFromList(prose);
+    const prose2 = this.turnProse(assistant);
+    const listed = this.nextStepFromList(prose2);
     if (listed) return this.cleanEvidenceLine(listed, 300);
-    const sentences = this.cleanEvidenceLine(prose, 4e3).replace(/```[\s\S]*?```/g, " ").replace(/\[code block \d+ chars\]/g, " ").split(/(?<=[.!?])\s+/);
+    const sentences = this.cleanEvidenceLine(prose2, 4e3).replace(/```[\s\S]*?```/g, " ").replace(/\[code block \d+ chars\]/g, " ").split(/(?<=[.!?])\s+/);
     for (let index = sentences.length - 1; index >= 0; index -= 1) {
       const sentence = sentences[index]?.trim() ?? "";
       if (sentence.length < 8 || !this.isNextStepSentence(sentence)) continue;
@@ -26789,9 +26789,9 @@ ${fence}`;
     let match;
     const resetPattern = /(?:^|\n)[^\n]{0,24}?git\s+reset\s+--hard\s+HEAD~(\d+)|"command"\s*:\s*"git\s+reset\s+--hard\s+HEAD~(\d+)/gi;
     while (match = resetPattern.exec(dropSource)) {
-      const count = Number(match[1] || match[2]);
+      const count2 = Number(match[1] || match[2]);
       const prior = this.commitsBeforeReset(dropSource.slice(0, match.index));
-      for (const hash of prior.slice(0, count)) dropped.add(hash);
+      for (const hash of prior.slice(0, count2)) dropped.add(hash);
     }
     const revertPattern = /git\s+revert\b[^\n]{0,80}?\b([0-9a-f]{7,40})\b/gi;
     while (match = revertPattern.exec(dropSource)) {
@@ -27521,6 +27521,122 @@ var prepareOutput = (o) => {
   }
 };
 
+// src/words.ts
+var USER_PREFIX2 = "User:\n";
+var TYPED_TURNS = /* @__PURE__ */ new Set(["human", "sdk"]);
+var REPLY_TAIL = 200;
+var LAST_PARAGRAPH = 40;
+var MESSAGE_LIMIT = 2500;
+var MESSAGE_HEAD = 1500;
+var MESSAGE_TAIL = 800;
+var TOTAL_LIMIT = 28e3;
+var KEEP_FIRST = 3;
+var WITH_REPLY = 10;
+var SHORT_ANSWER = 80;
+var HEADING = "## THE USER'S OWN MESSAGES";
+var isObject3 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var parse3 = (line) => {
+  try {
+    const value = JSON.parse(line);
+    return isObject3(value) ? value : void 0;
+  } catch {
+    return void 0;
+  }
+};
+var typedByUser = (entry) => {
+  if (entry.type === "attachment") return true;
+  const kind = isObject3(entry.origin) ? entry.origin.kind : entry.origin;
+  if (typeof kind === "string") return kind === "human";
+  if (entry.hostSaysNotTyped === true || entry.promptSource === "system") return false;
+  return typeof entry.turnOrigin !== "string" || TYPED_TURNS.has(entry.turnOrigin);
+};
+var pad3 = (n) => String(n).padStart(2, "0");
+var localTime = (stamp) => {
+  const d = typeof stamp === "string" ? new Date(stamp) : void 0;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${pad3(d.getMonth() + 1)}-${pad3(d.getDate())} ${pad3(d.getHours())}:${pad3(d.getMinutes())}`;
+};
+var prose = (entry) => {
+  const message = isObject3(entry.message) ? entry.message : {};
+  if (message.model === "<synthetic>" || !Array.isArray(message.content)) return "";
+  const texts = message.content.filter((block2) => isObject3(block2) && block2.type === "text" && typeof block2.text === "string");
+  return redactSecrets(String(texts.at(-1)?.text ?? "")).trim();
+};
+var tail = (reply) => {
+  const last = reply.trim().split(/\n[ \t]*\n/).at(-1) ?? "";
+  const flat = (last.trim().length >= LAST_PARAGRAPH ? last : reply).replace(/\s+/g, " ").trim();
+  if (flat.length <= REPLY_TAIL) return flat;
+  const cut = flat.slice(flat.length - REPLY_TAIL);
+  return `\u2026 ${cut.slice(cut.indexOf(" ") + 1)}`;
+};
+var typedMessages = (lines2) => {
+  const found = [];
+  const queued = /* @__PURE__ */ new Set();
+  let reply = "";
+  for (const line of lines2) {
+    if (!line.includes('"user"') && !line.includes('"assistant"') && !line.includes("queued_command")) continue;
+    const entry = parse3(line);
+    if (!entry || entry.isSidechain === true) continue;
+    if (entry.type === "assistant") {
+      queued.clear();
+      reply = prose(entry) || reply;
+      continue;
+    }
+    if (entry.type !== "user" && entry.type !== "attachment" || !typedByUser(entry)) continue;
+    const content = isObject3(entry.message) ? entry.message.content : void 0;
+    if (Array.isArray(content) && content.some((block2) => isObject3(block2) && block2.type === "tool_result")) continue;
+    const { transcript, stats } = claudeCodeJsonlToTranscript(line);
+    if (stats.userTurns !== 1) continue;
+    const text = transcript.slice(USER_PREFIX2.length);
+    if (entry.type === "attachment") queued.add(text);
+    else if (queued.delete(text)) continue;
+    found.push({ time: localTime(entry.timestamp), text, answering: tail(reply) });
+    reply = "";
+  }
+  return found;
+};
+var count = (n) => n.toLocaleString("en-US");
+var shown = (text, whole) => {
+  if (whole || text.length <= MESSAGE_LIMIT) return text;
+  const left = text.length - MESSAGE_HEAD - MESSAGE_TAIL;
+  return `${text.slice(0, MESSAGE_HEAD)}
+[\u2026 ${count(left)} characters left out here; the capsule file has the whole message \u2026]
+${text.slice(text.length - MESSAGE_TAIL)}`;
+};
+var block = (message, index, total, withReply, whole) => [
+  `--- ${index + 1} of ${total}${message.time ? `, ${message.time}` : ""} ---`,
+  ...withReply && message.answering ? [`(the agent had just said: ${message.answering})`] : [],
+  shown(message.text, whole)
+].join("\n");
+var intro = (total) => total === 0 ? `${HEADING}
+none found in this session.` : `${HEADING}
+Typed by the user, word for word, oldest first (${total} message${total === 1 ? "" : "s"}). Text from tasks, other sessions and the app is not in this list. Quote from here; don't reword it.`;
+var size = (blocks) => blocks.reduce((sum, text) => sum + text.length + 2, 0);
+var wordsPart = (messages, limit = TOTAL_LIMIT) => {
+  const total = messages.length;
+  const head = intro(total);
+  if (total === 0) return head;
+  const room = limit - head.length;
+  const all = messages.map((message, index) => block(message, index, total, true, false));
+  if (size(all) <= room) return [head, ...all].join("\n\n");
+  const keepsReply = (index) => index >= total - WITH_REPLY || messages[index].text.length <= SHORT_ANSWER;
+  const lean = messages.map((message, index) => block(message, index, total, keepsReply(index), false));
+  const note = `(to save space, the agent's reply is shown only for short answers and for the last ${Math.min(WITH_REPLY, total)} messages)`;
+  if (size(lean) + note.length <= room) return [head, note, ...lean].join("\n\n");
+  const first = lean.slice(0, KEEP_FIRST);
+  const last = [];
+  let used = size(first) + note.length + 120;
+  for (let index = total - 1; index >= KEEP_FIRST; index -= 1) {
+    if (used + lean[index].length + 2 > room && last.length > 0) break;
+    last.unshift(lean[index]);
+    used += lean[index].length + 2;
+  }
+  const left = total - first.length - last.length;
+  const gap = left > 0 ? [`[\u2026 ${left} message${left === 1 ? "" : "s"} from the middle are left out here; the capsule file has all ${total} \u2026]`] : [];
+  return [head, note, ...first, ...gap, ...last].join("\n\n");
+};
+var fullWords = (messages) => [intro(messages.length), ...messages.map((message, index) => block(message, index, messages.length, true, true))].join("\n\n");
+
 // src/tools.ts
 var MB = 1024 * 1024;
 var TOO_SHORT = "Write the handoff from what you know of the conversation, and tell the user it was written without a capsule. Don't run this tool for this session again.";
@@ -27536,14 +27652,18 @@ var handoffCapsule = async (args, ctx) => {
   const started = performance.now();
   const result = await makeCapsule(lines2.join("\n"));
   const ms = Math.round(performance.now() - started);
-  const size = (statSync2(info.path).size / MB).toFixed(1);
+  const size2 = (statSync2(info.path).size / MB).toFixed(1);
   const out = prepareOutput({ dir: args.output_dir, projectDir: ctx.projectDir, now: ctx.now });
   const git = `kept out of git: ${out.ignored ? "yes" : "not by HANDOFF, check this folder"}`;
+  const words = typedMessages(lines2);
   if (!result) {
-    return ["capsule: none, this session is too short to shrink", `write the handoff to: ${out.handoffPath}`, `session: ${info.id} (${size} MB)`, git, "", TOO_SHORT].join("\n");
+    return ["capsule: none, this session is too short to shrink", `write the handoff to: ${out.handoffPath}`, `session: ${info.id} (${size2} MB)`, git, "", TOO_SHORT].join("\n");
   }
   try {
-    writeFileSync2(out.capsulePath, result.compressed.toWellFormed(), { flag: "wx", mode: 384 });
+    writeFileSync2(out.capsulePath, `${result.compressed}
+
+${fullWords(words)}
+`.toWellFormed(), { flag: "wx", mode: 384 });
   } catch {
     throw new SessionError(`The capsule could not be written to the folder ${dirname(out.capsulePath)}. ${OTHER_FOLDER}`);
   }
@@ -27551,11 +27671,13 @@ var handoffCapsule = async (args, ctx) => {
   return [
     `capsule: ${out.capsulePath}`,
     `write the handoff to: ${out.handoffPath}`,
-    `session: ${info.id} (${size} MB, shrunk to ${result.compressed.length} characters in ${ms} ms)`,
+    `session: ${info.id} (${size2} MB, shrunk to ${result.compressed.length} characters in ${ms} ms)`,
     `handoff request: ${request}`,
     git,
     "",
-    keyParts(result.compressed)
+    keyParts(result.compressed),
+    "",
+    wordsPart(words)
   ].join("\n");
 };
 var say = (text, isError) => ({ ...isError && { isError }, content: [{ type: "text", text: text.toWellFormed() }] });

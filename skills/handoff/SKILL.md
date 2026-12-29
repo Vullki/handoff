@@ -25,6 +25,8 @@ Call `handoff_capsule` with:
 
 It returns the parts you need from the whole session. Don't open the session file yourself: it would use up the context you have left.
 
+The answer ends with THE USER'S OWN MESSAGES: everything they typed, word for word and in order, each with the end of your reply before it. Their rules, decisions and corrections come from there, quoted as typed. Where another part of the answer says something else, their own words win.
+
 | The answer says | Do this |
 |---|---|
 | an error about which session it is | Call `find_sessions`, show the user the list and ask which one. Call again with that id and the same `handoff_request`. If their session isn't in the list, use the last section. |

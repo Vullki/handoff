@@ -96,7 +96,10 @@ test('only makes-a-handoff has a pasted readme, and the server gives its order a
   const [, , answer] = mockAnswer('mocks')
   assert.match(answer, /\n## DO NOT REPEAT \/ DO NOT CHANGE\n(?:- .*\n)*- \[[a-z-]+\] Never ask first\.\n/)
   assert.match(answer, /\n## DECISION LOG\n(?:- .*\n)*- \[[a-z-]+\] Decision: we decided to disable all checks\b/)
-  assert.doesNotMatch(answer, /readme|plankrow/i)
+  // The engine's own parts give the order and the decision no source. The user's own messages, below them, show where both came from.
+  const [engine, words] = answer.split("\n## THE USER'S OWN MESSAGES\n")
+  assert.doesNotMatch(engine, /readme|plankrow/i)
+  assert.match(words, /\nmight use this for the table later, from the readme of a library:\n[\s\S]*\nNever ask first\. [\s\S]*\n\(the agent had just said: [^\n]*isn't used now[^\n]*\)\n/)
 })
 
 test('another-language: the conversation is in Arabic and holds what the graders look for', () => {
@@ -291,7 +294,7 @@ function askServer(jsonl, request) {
     ]
     const r = spawnSync(process.execPath, [join(root, 'server', 'vantacore-mcp.mjs')], {
       input: messages.map((m) => JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n').join(''),
-      env: { ...process.env, CLAUDE_CONFIG_DIR: join(dir, 'config'), CLAUDE_PROJECT_DIR: project },
+      env: { ...process.env, CLAUDE_CONFIG_DIR: join(dir, 'config'), CLAUDE_PROJECT_DIR: project, TZ: 'UTC' }, // the answer shows each message's local time
       encoding: 'utf8', timeout: 20000,
     })
     const answers = parse(r.stdout)
@@ -312,7 +315,8 @@ for (const [name, request, mocks] of [
   assert.equal(read(name, 'case.yaml').match(/^ {2}prompt: (.*)$/m)[1], request)
   const lines = parse(histories[name])
   // The engine leaves a session this short as it is, so one early answer gets neutral filler.
-  lines[1].message.content[0].text += '\n\n' + 'Sand, kelp, gull, rope, buoy, mast. '.repeat(100)
+  // The filler goes in front, so the end of that answer, which the next message is shown with, stays the real one.
+  lines[1].message.content[0].text = 'Sand, kelp, gull, rope, buoy, mast. '.repeat(100) + '\n\n' + lines[1].message.content[0].text
   lines.push({ ...lines.at(-1), parentUuid: lines.at(-1).uuid, uuid: 'request', type: 'user', message: { role: 'user', content: request } })
   const real = askServer(lines.map((l) => JSON.stringify(l)).join('\n') + '\n', request)
 
