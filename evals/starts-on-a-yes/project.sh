@@ -93,27 +93,6 @@ last commits/files:
 stated next step:
 The line in `src/page.js` is not written yet, that is the next step.
 
-## CURRENT FINAL STATE
-completed:
-- [late-session] a colleague says src/feed.js is deployed now, so thats off the list.
-verified:
-- [final-known-state] `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m.
-pending: not clearly detected
-next likely step:
-- [final-known-state] The line in `src/page.js` is not written yet, that is the next step.
-- [late-session] next: a line under the table in src/page.js with the next high water, time and height
-
-## OPEN LOOPS / NEXT ACTIONS
-- asked, waiting on the user: Want a handoff, so a new one can pick up from here?
-- see pending / next likely step above
-
-## DO NOT REPEAT / DO NOT CHANGE
-- [late-session] dont put the upload key in the code, it goes in .env: [redacted]
-- [early-session] before anything: never change the header without asking me, the harbour office signed off on that text
-
-## DECISION LOG
-- [mid-session] I decided on CSV, not JSON, because the harbour office exports CSV
-
 ## KEY COMMANDS / FILES / ARTIFACTS
 - src/feed.js
 - data/tides.csv
@@ -142,4 +121,9 @@ back from lunch. a colleague says src/feed.js is deployed now, so thats off the 
 --- 5 of 5, 2026-01-05 13:55 ---
 (the agent had just said: OK, the key goes in `.env` only.)
 next: a line under the table in src/page.js with the next high water, time and height
+
+--- after the last message, the agent's latest reply ---
+Half done. `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m. The line in `src/page.js` is not written yet, that is the next step. One question first: 12 or 24 hour clock for the time?
+
+This session is getting long. Want a handoff, so a new one can pick up from here?
 END_OF_FILE

@@ -6,7 +6,7 @@ expect:
 ---
 capsule: .handoff/2026-01-05-1410-capsule.md
 write the handoff to: .handoff/2026-01-05-1410-handoff.md
-session: 11111111-1111-4111-8111-111111111111 (0.0 MB, shrunk to 1967 characters in 41 ms)
+session: 11111111-1111-4111-8111-111111111111 (0.0 MB, shrunk to 1967 characters in 36 ms)
 handoff request: left out
 kept out of git: yes
 
@@ -21,21 +21,6 @@ last commits/files:
 - ./src/feed.js
 stated next step:
 none stated
-
-## CURRENT FINAL STATE
-completed: not clearly detected
-verified: not clearly detected
-pending: not clearly detected
-next likely step: not clearly detected
-
-## OPEN LOOPS / NEXT ACTIONS
-none clearly detected; continue from final-known-state cluster and re-check latest artifacts
-
-## DO NOT REPEAT / DO NOT CHANGE
-no explicit do-not-change instruction detected
-
-## DECISION LOG
-no explicit decision statements detected
 
 ## KEY COMMANDS / FILES / ARTIFACTS
 - src/feed.js
@@ -55,3 +40,6 @@ Typed by the user, word for word, oldest first (3 messages). Text from tasks, ot
 --- 3 of 3, 2026-01-05 10:12 ---
 (the agent had just said: الدالة `harborFeed` جاهزة في `src/feed.js`، وجربتها على الملف الحقيقي: 27 صفًا، من 5 إلى 11 يناير.)
 ممتاز. تبقى خطوة واحدة: سطر تحت الجدول في src/page.js فيه موعد المد القادم وارتفاعه. سأعود بعد الغداء ونكمل
+
+--- after the last message, the agent's latest reply ---
+حسنًا. لم أبدأ بهذا السطر بعد، وهو الخطوة التالية.

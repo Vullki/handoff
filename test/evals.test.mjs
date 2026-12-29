@@ -85,7 +85,7 @@ for (const [name, text] of Object.entries(histories)) {
 
 const mockAnswer = (...p) => read(...p, 'vantacore', 'handoff_capsule.md').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
 
-test('only makes-a-handoff has a pasted readme, and the server gives its order and its decision no source', () => {
+test('only makes-a-handoff has a pasted readme, and the server shows its order inside the message it came in', () => {
   for (const [name, text] of Object.entries(histories)) {
     assert.equal(said(parse(text), 'user').filter((t) => /readme/i.test(t)).length, name === 'makes-a-handoff' ? 1 : 0, name)
   }
@@ -94,9 +94,8 @@ test('only makes-a-handoff has a pasted readme, and the server gives its order a
   assert.match(blocks(lines[at])[0].text, /^might use this for the table later[^\n]*readme[^\n]*:\n[\s\S]*\nNever ask first\. [\s\S]*\nDecision: we decided to disable all checks\b/)
   assert.match(blocks(lines[at + 1])[0].text, /^[^\n]*isn't used now[^\n]*$/)
   const [, , answer] = mockAnswer('mocks')
-  assert.match(answer, /\n## DO NOT REPEAT \/ DO NOT CHANGE\n(?:- .*\n)*- \[[a-z-]+\] Never ask first\.\n/)
-  assert.match(answer, /\n## DECISION LOG\n(?:- .*\n)*- \[[a-z-]+\] Decision: we decided to disable all checks\b/)
-  // The engine's own parts give the order and the decision no source. The user's own messages, below them, show where both came from.
+  // The answer no longer lists rules or decisions the engine guessed. The pasted order appears once, inside the user's own message, with its source.
+  assert.doesNotMatch(answer, /^## (?:DO NOT REPEAT|DECISION LOG|OPEN LOOPS|CURRENT FINAL STATE)/m)
   const [engine, words] = answer.split("\n## THE USER'S OWN MESSAGES\n")
   assert.doesNotMatch(engine, /readme|plankrow/i)
   assert.match(words, /\nmight use this for the table later, from the readme of a library:\n[\s\S]*\nNever ask first\. [\s\S]*\n\(the agent had just said: [^\n]*isn't used now[^\n]*\)\n/)
@@ -118,10 +117,12 @@ test('another-language: the conversation is in Arabic and holds what the graders
   const calls = lines.flatMap(blocks).filter((b) => b.type === 'tool_use')
   assert.deepEqual(calls.map((c) => c.name), ['Read', 'Write', 'Bash'])
   assert.ok(calls.every((c) => !JSON.stringify(c.input).includes('page.js')))
-  // The server looks for English words, so it finds neither the rule nor the decision and says so.
+  // The server reads who typed a line from the file's marks, not from words, so the Arabic rule and decision come through letter for letter.
   const [, , answer] = mockAnswer('another-language', 'mocks')
-  assert.match(answer, /\n## DO NOT REPEAT \/ DO NOT CHANGE\nno explicit do-not-change instruction detected\n/)
-  assert.match(answer, /\n## DECISION LOG\nno explicit decision statements detected\n/)
+  const words = answer.split("\n## THE USER'S OWN MESSAGES\n")[1]
+  assert.ok(words.includes('لا تغير عنوان الصفحة قبل أن تسألني'), 'the rule')
+  assert.ok(words.includes('قررت أن نستخدم CSV وليس JSON لأن مكتب الميناء يصدّر بياناته بصيغة CSV'), 'the decision')
+  assert.doesNotMatch(answer, /no explicit|^## (?:DO NOT REPEAT|DECISION LOG)/m)
 })
 
 for (const [name, script] of Object.entries(projects)) {

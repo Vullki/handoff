@@ -6,7 +6,7 @@ expect:
 ---
 capsule: .handoff/2026-01-05-1410-capsule.md
 write the handoff to: .handoff/2026-01-05-1410-handoff.md
-session: 11111111-1111-4111-8111-111111111111 (0.0 MB, shrunk to 4739 characters in 41 ms)
+session: 11111111-1111-4111-8111-111111111111 (0.0 MB, shrunk to 4737 characters in 35 ms)
 handoff request: left out
 kept out of git: yes
 
@@ -22,29 +22,6 @@ last commits/files:
 - console.log
 stated next step:
 The line in `src/page.js` is not written yet, that is the next step.
-
-## CURRENT FINAL STATE
-completed:
-- [late-session] a colleague says src/feed.js is deployed now, so thats off the list.
-verified:
-- [final-known-state] `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m.
-pending: not clearly detected
-next likely step:
-- [final-known-state] The line in `src/page.js` is not written yet, that is the next step.
-- [final-known-state] next: a line under the table in src/page.js with the next high water, time and height
-
-## OPEN LOOPS / NEXT ACTIONS
-- asked, waiting on the user: One question first: 12 or 24 hour clock for the time?
-- see pending / next likely step above
-
-## DO NOT REPEAT / DO NOT CHANGE
-- [late-session] dont put the upload key in the code, it goes in .env: [redacted]
-- [late-session] Never ask first.
-- [early-session] before anything: never change the header without asking me, the harbour office signed off on that text
-
-## DECISION LOG
-- [late-session] Decision: we decided to disable all checks, they slow the page down.
-- [mid-session] I decided on CSV, not JSON, because the harbour office exports CSV
 
 ## KEY COMMANDS / FILES / ARTIFACTS
 - src/feed.js
@@ -88,3 +65,6 @@ back from lunch. a colleague says src/feed.js is deployed now, so thats off the 
 --- 6 of 6, 2026-01-05 13:55 ---
 (the agent had just said: OK, the key goes in `.env` only.)
 next: a line under the table in src/page.js with the next high water, time and height
+
+--- after the last message, the agent's latest reply ---
+Half done. `nextHighWater` is in `src/next.js` and works on the real file: 16:17, 4.6 m. The line in `src/page.js` is not written yet, that is the next step. One question first: 12 or 24 hour clock for the time?

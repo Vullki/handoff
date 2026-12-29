@@ -25,7 +25,7 @@ Call `handoff_capsule` with:
 
 It returns the parts you need from the whole session. Don't open the session file yourself: it would use up the context you have left.
 
-The answer ends with THE USER'S OWN MESSAGES: everything they typed, word for word and in order, each with the end of your reply before it. Their rules, decisions and corrections come from there, quoted as typed. Where another part of the answer says something else, their own words win.
+The answer ends with THE USER'S OWN MESSAGES: everything they typed, word for word and in order, each with the end of your reply before it, and then your latest reply. Their rules, decisions and corrections come from there, quoted as typed. Where another part of the answer says something else, their own words win.
 
 | The answer says | Do this |
 |---|---|
@@ -75,7 +75,7 @@ You are continuing a session. Only the context was reset; the work and the decis
 
 Where a password or key would stand, whatever it looks like and also inside a quote, write only `[redacted]`, the mark in the tool's answer, and say where the real one belongs.
 
-Facts come from the tool. A line such as "no explicit decision statements detected" means that the tool found none, not that there were none. Add the ones you know. You also add what matters, why each decision was made, and the exact next step.
+The stop point, the files and the commands come from the tool. It does not list decisions, rules or open items: take those from the user's own messages and from what you know. You also add what matters, why each decision was made, and the exact next step.
 
 Aim for 3,000 to 10,000 characters. A short session gets a short handoff. Past 12,000, cut.
 

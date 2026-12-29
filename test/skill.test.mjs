@@ -51,12 +51,14 @@ test('the parts are the ones the eval looks for, in the same order', () => {
   for (const part of parts) assert.doesNotMatch(shape.replace(part, ''), pattern('the other parts are there, in order'), part)
 })
 
-test('the line that means "found none" is one the server writes', () => {
-  const quoted = body.match(/A line such as "([^"]+)"/)?.[1]
-  assert.ok(quoted, 'the skill quotes no such line')
+test('the part the skill names is one the server writes, and the server lists no decisions or rules', () => {
+  const named = body.match(/The answer ends with ([A-Z' ]+):/)?.[1]
+  assert.ok(named, 'the skill names no such part')
   // This answer is the bundled server's own: test/evals.test.mjs compares the two.
   const answer = readFileSync(join(root, 'evals', 'another-language', 'mocks', 'vantacore', 'handoff_capsule.md'), 'utf8')
-  assert.ok(answer.split('\n').includes(quoted), quoted)
+  assert.ok(answer.split('\n').includes(`## ${named}`), named)
+  assert.match(body, /It does not list decisions, rules or open items/)
+  assert.doesNotMatch(answer, /^## (?:DECISION LOG|DO NOT REPEAT|OPEN LOOPS|CURRENT FINAL STATE)/m)
 })
 
 test('the last section is the one for a missing tool, since the table sends the agent there', () => {

@@ -23061,8 +23061,8 @@ function serveStdio(factory, options = {}) {
   const wire = options.transport ?? new StdioServerTransport();
   let state = { phase: "opening" };
   let discarding;
-  let closing = false;
-  const isTornDown = () => closing || state.phase === "closed";
+  let closing2 = false;
+  const isTornDown = () => closing2 || state.phase === "closed";
   const reportError = (error2) => {
     try {
       options.onerror?.(error2);
@@ -23145,7 +23145,7 @@ function serveStdio(factory, options = {}) {
     return writeErrorResponse(request.id, rejection2.code, rejection2.message, rejection2.data);
   };
   const onInstanceClosed = (channel) => {
-    if (closing || channel === discarding) return;
+    if (closing2 || channel === discarding) return;
     closeAll();
   };
   const connectInstance = async (era, revision) => {
@@ -23299,8 +23299,8 @@ function serveStdio(factory, options = {}) {
     }
   };
   const closeAll = async () => {
-    if (closing || state.phase === "closed") return;
-    closing = true;
+    if (closing2 || state.phase === "closed") return;
+    closing2 = true;
     const current = state;
     state = { phase: "closed" };
     for (const result of listenRouter.teardownAll()) await wire.send(result).catch((error2) => reportError(toError(error2)));
@@ -23316,8 +23316,8 @@ function serveStdio(factory, options = {}) {
     if (state.phase === "probe" || state.phase === "pinned") state.instance.channel.onerror?.(error2);
   };
   wire.onclose = () => {
-    if (closing || state.phase === "closed") return;
-    closing = true;
+    if (closing2 || state.phase === "closed") return;
+    closing2 = true;
     const current = state;
     state = { phase: "closed" };
     if (current.phase === "probe" || current.phase === "pinned") current.instance.product.close().catch((error2) => reportError(toError(error2)));
@@ -27232,8 +27232,8 @@ var insideFence = (lines2) => {
       continue;
     }
     inside[index] = true;
-    const closing = /^\s*(`{3,})\s*$/.exec(line);
-    if (closing && closing[1].length >= openLength) openLength = 0;
+    const closing2 = /^\s*(`{3,})\s*$/.exec(line);
+    if (closing2 && closing2[1].length >= openLength) openLength = 0;
   }
   return inside;
 };
@@ -27249,10 +27249,6 @@ var sectionOf = (capsule, heading) => {
 // src/capsule.ts
 var KEY_SECTIONS = [
   "## WHERE IT STOPPED",
-  "## CURRENT FINAL STATE",
-  "## OPEN LOOPS / NEXT ACTIONS",
-  "## DO NOT REPEAT / DO NOT CHANGE",
-  "## DECISION LOG",
   "## KEY COMMANDS / FILES / ARTIFACTS"
 ];
 var CUT_NOTE = "(cut here; the rest is in the capsule file)";
@@ -27526,14 +27522,21 @@ var USER_PREFIX2 = "User:\n";
 var TYPED_TURNS = /* @__PURE__ */ new Set(["human", "sdk"]);
 var REPLY_TAIL = 200;
 var LAST_PARAGRAPH = 40;
-var MESSAGE_LIMIT = 2500;
-var MESSAGE_HEAD = 1500;
-var MESSAGE_TAIL = 800;
-var TOTAL_LIMIT = 28e3;
+var PASTE = /(<pasted_content[^>]*>\n?)([\s\S]*?)(\n?<\/pasted_content[^>]*>)/g;
+var PASTE_LIMIT = 1500;
+var PASTE_HEAD = 900;
+var PASTE_TAIL = 400;
+var UNMARKED_LIMIT = 12e3;
+var UNMARKED_HEAD = 8e3;
+var UNMARKED_TAIL = 3e3;
+var TOTAL_TOKENS = 16e3;
 var KEEP_FIRST = 3;
 var WITH_REPLY = 10;
 var SHORT_ANSWER = 80;
 var HEADING = "## THE USER'S OWN MESSAGES";
+var LAST_REPLY_LIMIT = 1500;
+var LAST_REPLY_HEAD = 600;
+var LAST_REPLY_TAIL = 700;
 var isObject3 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 var parse3 = (line) => {
   try {
@@ -27569,7 +27572,7 @@ var tail = (reply) => {
   const cut = flat.slice(flat.length - REPLY_TAIL);
   return `\u2026 ${cut.slice(cut.indexOf(" ") + 1)}`;
 };
-var typedMessages = (lines2) => {
+var readWords = (lines2) => {
   const found = [];
   const queued = /* @__PURE__ */ new Set();
   let reply = "";
@@ -27593,15 +27596,30 @@ var typedMessages = (lines2) => {
     found.push({ time: localTime(entry.timestamp), text, answering: tail(reply) });
     reply = "";
   }
-  return found;
+  return { messages: found, lastReply: reply };
+};
+var closing = (lastReply, whole) => {
+  const text = lastReply.trim();
+  if (!text) return [];
+  const body = whole || text.length <= LAST_REPLY_LIMIT ? text : `${text.slice(0, LAST_REPLY_HEAD)}
+[\u2026 ${count(text.length - LAST_REPLY_HEAD - LAST_REPLY_TAIL)} characters of this reply left out here; the capsule file has all of it \u2026]
+${text.slice(text.length - LAST_REPLY_TAIL)}`;
+  return [`--- after the last message, the agent's latest reply ---
+${body}`];
 };
 var count = (n) => n.toLocaleString("en-US");
+var middleCut = (text, head, end, what) => `${text.slice(0, head)}
+[\u2026 ${count(text.length - head - end)} characters of ${what} left out here; the capsule file has all of it \u2026]
+${text.slice(text.length - end)}`;
 var shown = (text, whole) => {
-  if (whole || text.length <= MESSAGE_LIMIT) return text;
-  const left = text.length - MESSAGE_HEAD - MESSAGE_TAIL;
-  return `${text.slice(0, MESSAGE_HEAD)}
-[\u2026 ${count(left)} characters left out here; the capsule file has the whole message \u2026]
-${text.slice(text.length - MESSAGE_TAIL)}`;
+  if (whole) return text;
+  const cut = text.replace(PASTE, (all, open2, body, close) => body.length <= PASTE_LIMIT ? all : `${open2}${middleCut(body, PASTE_HEAD, PASTE_TAIL, "this paste")}${close}`);
+  return cut.length <= UNMARKED_LIMIT ? cut : middleCut(cut, UNMARKED_HEAD, UNMARKED_TAIL, "this message");
+};
+var cost = (text) => {
+  let wide = 0;
+  for (let i = 0; i < text.length; i += 1) if (text.charCodeAt(i) > 127) wide += 1;
+  return Math.ceil((text.length - wide) / 4 + wide / 1.5);
 };
 var block = (message, index, total, withReply, whole) => [
   `--- ${index + 1} of ${total}${message.time ? `, ${message.time}` : ""} ---`,
@@ -27611,31 +27629,32 @@ var block = (message, index, total, withReply, whole) => [
 var intro = (total) => total === 0 ? `${HEADING}
 none found in this session.` : `${HEADING}
 Typed by the user, word for word, oldest first (${total} message${total === 1 ? "" : "s"}). Text from tasks, other sessions and the app is not in this list. Quote from here; don't reword it.`;
-var size = (blocks) => blocks.reduce((sum, text) => sum + text.length + 2, 0);
-var wordsPart = (messages, limit = TOTAL_LIMIT) => {
+var size = (blocks) => blocks.reduce((sum, text) => sum + cost(text) + 1, 0);
+var wordsPart = (messages, limit = TOTAL_TOKENS, lastReply = "") => {
   const total = messages.length;
   const head = intro(total);
-  if (total === 0) return head;
-  const room = limit - head.length;
+  const end = closing(lastReply, false);
+  if (total === 0) return [head, ...end].join("\n\n");
+  const room = limit - cost(head) - size(end);
   const all = messages.map((message, index) => block(message, index, total, true, false));
-  if (size(all) <= room) return [head, ...all].join("\n\n");
+  if (size(all) <= room) return [head, ...all, ...end].join("\n\n");
   const keepsReply = (index) => index >= total - WITH_REPLY || messages[index].text.length <= SHORT_ANSWER;
   const lean = messages.map((message, index) => block(message, index, total, keepsReply(index), false));
   const note = `(to save space, the agent's reply is shown only for short answers and for the last ${Math.min(WITH_REPLY, total)} messages)`;
-  if (size(lean) + note.length <= room) return [head, note, ...lean].join("\n\n");
+  if (size(lean) + cost(note) <= room) return [head, note, ...lean, ...end].join("\n\n");
   const first = lean.slice(0, KEEP_FIRST);
   const last = [];
-  let used = size(first) + note.length + 120;
+  let used = size(first) + cost(note) + 40;
   for (let index = total - 1; index >= KEEP_FIRST; index -= 1) {
-    if (used + lean[index].length + 2 > room && last.length > 0) break;
+    if (used + cost(lean[index]) + 1 > room && last.length > 0) break;
     last.unshift(lean[index]);
-    used += lean[index].length + 2;
+    used += cost(lean[index]) + 1;
   }
   const left = total - first.length - last.length;
   const gap = left > 0 ? [`[\u2026 ${left} message${left === 1 ? "" : "s"} from the middle are left out here; the capsule file has all ${total} \u2026]`] : [];
-  return [head, note, ...first, ...gap, ...last].join("\n\n");
+  return [head, note, ...first, ...gap, ...last, ...end].join("\n\n");
 };
-var fullWords = (messages) => [intro(messages.length), ...messages.map((message, index) => block(message, index, messages.length, true, true))].join("\n\n");
+var fullWords = (messages, lastReply = "") => [intro(messages.length), ...messages.map((message, index) => block(message, index, messages.length, true, true)), ...closing(lastReply, true)].join("\n\n");
 
 // src/tools.ts
 var MB = 1024 * 1024;
@@ -27655,14 +27674,14 @@ var handoffCapsule = async (args, ctx) => {
   const size2 = (statSync2(info.path).size / MB).toFixed(1);
   const out = prepareOutput({ dir: args.output_dir, projectDir: ctx.projectDir, now: ctx.now });
   const git = `kept out of git: ${out.ignored ? "yes" : "not by HANDOFF, check this folder"}`;
-  const words = typedMessages(lines2);
+  const words = readWords(lines2);
   if (!result) {
     return ["capsule: none, this session is too short to shrink", `write the handoff to: ${out.handoffPath}`, `session: ${info.id} (${size2} MB)`, git, "", TOO_SHORT].join("\n");
   }
   try {
     writeFileSync2(out.capsulePath, `${result.compressed}
 
-${fullWords(words)}
+${fullWords(words.messages, words.lastReply)}
 `.toWellFormed(), { flag: "wx", mode: 384 });
   } catch {
     throw new SessionError(`The capsule could not be written to the folder ${dirname(out.capsulePath)}. ${OTHER_FOLDER}`);
@@ -27677,7 +27696,7 @@ ${fullWords(words)}
     "",
     keyParts(result.compressed),
     "",
-    wordsPart(words)
+    wordsPart(words.messages, void 0, words.lastReply)
   ].join("\n");
 };
 var say = (text, isError) => ({ ...isError && { isError }, content: [{ type: "text", text: text.toWellFormed() }] });
