@@ -2,13 +2,13 @@
   "tools": [
     {
       "name": "handoff_capsule",
-      "description": "Shrinks a Claude Code session file into a VantaCore capsule on this machine, saves it, and returns the parts needed to write a handoff. Use it instead of reading the session file.",
+      "description": "Shrinks the session file of a coding agent (Claude Code, Codex, Kilo Code or OpenCode) into a VantaCore capsule on this machine, saves it, and returns the parts needed to write a handoff. Use it instead of reading the session file.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "session": {
-            "description": "Session id, or the full path of a .jsonl file. Leave out to use the current session.",
+            "description": "Session id, or the full path of the session file. Leave out to use the current session.",
             "type": "string"
           },
           "handoff_request": {
@@ -36,7 +36,7 @@
     },
     {
       "name": "find_sessions",
-      "description": "Lists this project's newest Claude Code sessions with the last user message of each, to pick one when the session id is unknown.",
+      "description": "Lists this project's newest sessions with the last user message of each, to pick one when the session id is unknown.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",

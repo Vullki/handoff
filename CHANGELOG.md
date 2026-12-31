@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 -- Unreleased
+
+- The server in the plugin (VantaCore MCP server 1.2.0) also reads Codex, Kilo Code and OpenCode sessions. What you typed is taken from each agent's own record of it.
+- The skill works outside Claude Code: it names the tools both ways, and no longer needs a session id it can't know. Tried end to end in Codex.
+- The plugin has its icon.
+
 ## 1.0.0 -- 2026-12-31
 
 - Say "handoff", and your Claude writes one file that lets a new session continue the work. You get one message to paste there.

@@ -29,7 +29,8 @@ test('the allowed tools are the tools the server has', () => {
   const [server] = Object.keys(plugin.mcpServers)
   const { tools } = JSON.parse(readFileSync(join(root, 'evals', 'mocks', server, '_tools.json'), 'utf8'))
   const allowed = field('allowed-tools').match(/mcp__\S+/g).sort()
-  assert.deepEqual(allowed, tools.map((t) => `mcp__plugin_${plugin.name}_${server}__${t.name}`).sort())
+  // As the plugin names them in Claude Code, and as an agent names them when the server is added by itself.
+  assert.deepEqual(allowed, tools.flatMap((t) => [`mcp__plugin_${plugin.name}_${server}__${t.name}`, `mcp__${server}__${t.name}`]).sort())
 })
 
 test('nothing else runs without asking, beyond one git command that only reads', () => {

@@ -48,9 +48,21 @@ The server also saves a short text of the whole session, the capsule, next to th
 
 On one Windows PC, a 29 MB session that had been compacted took a third of a second (measured 2026-12-31).
 
+## Other agents
+
+The plugin is for Claude Code. The server inside it also reads Codex, Kilo Code and OpenCode sessions, and the skill is one plain `SKILL.md` that other agents can load.
+
+In Codex, add the server and copy the `skills/handoff` folder into `~/.codex/skills/`. Until the server is on npm, build it from [VantaCore](https://github.com/Vullki/VantaCore/tree/main/mcp#install) first:
+
+```text
+codex mcp add vantacore -- node /full/path/to/VantaCore/mcp/dist/vantacore-mcp.mjs
+```
+
+Then say "handoff" there. This was run end to end on 2026-12-31: a Codex session wrote a handoff, and a new Codex session continued from it. Kilo Code and OpenCode sessions were read from real session files only, not from inside those apps.
+
 ## Settings
 
-You can set the folder, extra sections and the language, each with one sentence in your CLAUDE.md:
+You can set the folder, extra sections and the language, each with one sentence in your CLAUDE.md (or AGENTS.md):
 
 ```text
 Save handoffs in ~/handoffs.
@@ -94,7 +106,7 @@ The files can hold private details of your work. The server replaces common key 
 
 ## Feedback
 
-[Report a bug or suggest an idea](https://vullki.com/feedback/?tool=handoff&v=1.0.0), open an [issue](https://github.com/Vullki/handoff/issues), or write to contact@vullki.com.
+[Report a bug or suggest an idea](https://vullki.com/feedback/?tool=handoff&v=1.1.0), open an [issue](https://github.com/Vullki/handoff/issues), or write to contact@vullki.com.
 
 ## Development
 

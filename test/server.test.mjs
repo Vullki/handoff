@@ -13,7 +13,7 @@ const sha = (buf) => createHash('sha256').update(buf).digest('hex')
 
 test('SOURCE.json names the package, version, commit and hash', () => {
   assert.equal(source.package, 'vantacore-mcp')
-  assert.equal(source.version, '1.1.0')
+  assert.equal(source.version, '1.2.0')
   assert.equal(source.repository, 'https://github.com/Vullki/VantaCore')
   assert.match(source.commit, /^[0-9a-f]{40}$/)
   assert.match(source.sha256, /^[0-9a-f]{64}$/)

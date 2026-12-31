@@ -1,7 +1,7 @@
 ---
 name: handoff
 description: Use when the user asks for a handoff, wants to continue in a new session or chat, or says yes to your offer of one. Offer one yourself the first time the user says you forget, repeat yourself or are slow, you ask something they already answered, you contradict an earlier decision, or the session was compacted. To offer, answer the user first, then end that same reply with one line, such as "Want a handoff, so a new session can pick up from here?" You can offer without opening this skill. Offer once per session. If the conversation already holds an offer, do not bring it up again, whatever the user said to it. Never start without a yes. The skill writes one file that lets a new session continue as if nothing ended, and gives the user the message to start it with.
-allowed-tools: mcp__plugin_handoff_vantacore__handoff_capsule mcp__plugin_handoff_vantacore__find_sessions Bash(git check-ignore *)
+allowed-tools: mcp__plugin_handoff_vantacore__handoff_capsule mcp__plugin_handoff_vantacore__find_sessions mcp__vantacore__handoff_capsule mcp__vantacore__find_sessions Bash(git check-ignore *)
 ---
 
 # Handoff
@@ -18,7 +18,7 @@ Look in the user's request and in the instructions you were given (CLAUDE.md, AG
 
 Call `handoff_capsule` with:
 
-- `session`: `${CLAUDE_SESSION_ID}`
+- `session`: `${CLAUDE_SESSION_ID}`. If that shows here as a placeholder and not an id, and you don't know your session's id, leave `session` out: the tool finds the running session by the request.
 - `handoff_request`: the message that asked for the handoff, or said yes to your offer, word for word
 - `only_handoff`: `false` if that message also asked for other work
 - `output_dir`: only if they set a location
@@ -91,6 +91,6 @@ If you can't write files, its first sentence is "Read the handoff below and cont
 
 ## If the tool isn't available
 
-Write the same shape from what you know. Add to the opening: "Written without the full session file, so early details were not checked against it." Under Full capsule, write that there is none. In your reply, say that the handoff was written without the session file. If the tool is missing, add that its server needs Node 22 or newer and a restart of Claude Code.
+Write the same shape from what you know. Add to the opening: "Written without the full session file, so early details were not checked against it." Under Full capsule, write that there is none. In your reply, say that the handoff was written without the session file. If the tool is missing, add that its server needs Node 22 or newer and a restart of the agent app.
 
 Save it to the location they set, after the git check in step 2, or to `.handoff/<YYYY-MM-DD-HHMM>-handoff.md` in the project. If you can't get the time, use the date alone, in the heading too. If the file is there, add `-2`, or the next free number, before `-handoff.md`. If `.handoff` has no `.gitignore`, make one first with the single line `*`, so private notes stay out of git.
