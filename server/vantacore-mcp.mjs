@@ -27274,18 +27274,166 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "n
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, sep } from "node:path";
 
+// src/words.ts
+var USER_PREFIX = "User:\n";
+var TYPED_TURNS = /* @__PURE__ */ new Set(["human", "sdk"]);
+var REPLY_TAIL = 200;
+var LAST_PARAGRAPH = 40;
+var PASTE = /(<pasted_content[^>]*>\n?)([\s\S]*?)(\n?<\/pasted_content[^>]*>)/g;
+var PASTE_LIMIT = 1500;
+var PASTE_HEAD = 900;
+var PASTE_TAIL = 400;
+var UNMARKED_LIMIT = 12e3;
+var UNMARKED_HEAD = 8e3;
+var UNMARKED_TAIL = 3e3;
+var TOTAL_TOKENS = 16e3;
+var KEEP_FIRST = 3;
+var WITH_REPLY = 10;
+var SHORT_ANSWER = 80;
+var HEADING = "## THE USER'S OWN MESSAGES";
+var LAST_REPLY_LIMIT = 1500;
+var LAST_REPLY_HEAD = 600;
+var LAST_REPLY_TAIL = 700;
+var isObject3 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var parse2 = (line) => {
+  try {
+    const value = JSON.parse(line);
+    return isObject3(value) ? value : void 0;
+  } catch {
+    return void 0;
+  }
+};
+var typedByUser = (entry) => {
+  if (entry.type === "attachment") return true;
+  const kind = isObject3(entry.origin) ? entry.origin.kind : entry.origin;
+  if (typeof kind === "string") return kind === "human";
+  if (entry.hostSaysNotTyped === true || entry.promptSource === "system") return false;
+  return typeof entry.turnOrigin !== "string" || TYPED_TURNS.has(entry.turnOrigin);
+};
+var pad = (n) => String(n).padStart(2, "0");
+var localTime = (stamp) => {
+  const d = typeof stamp === "string" ? new Date(stamp) : void 0;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+var prose = (entry) => {
+  const message = isObject3(entry.message) ? entry.message : {};
+  if (message.model === "<synthetic>" || !Array.isArray(message.content)) return "";
+  const texts = message.content.filter((block2) => isObject3(block2) && block2.type === "text" && typeof block2.text === "string");
+  return redactSecrets(String(texts.at(-1)?.text ?? "")).trim();
+};
+var tail = (reply) => {
+  const last = reply.trim().split(/\n[ \t]*\n/).at(-1) ?? "";
+  const flat = (last.trim().length >= LAST_PARAGRAPH ? last : reply).replace(/\s+/g, " ").trim();
+  if (flat.length <= REPLY_TAIL) return flat;
+  const cut = flat.slice(flat.length - REPLY_TAIL);
+  return `\u2026 ${cut.slice(cut.indexOf(" ") + 1)}`;
+};
+var readWords = (lines2, leftOut = /* @__PURE__ */ new Set()) => {
+  const found = [];
+  const queued = /* @__PURE__ */ new Set();
+  let reply = "";
+  let closing2 = "";
+  for (let index = 0; index < lines2.length; index += 1) {
+    const line = lines2[index];
+    if (!line.includes('"user"') && !line.includes('"assistant"') && !line.includes("queued_command")) continue;
+    const entry = parse2(line);
+    if (!entry || entry.isSidechain === true) continue;
+    const handoffTalk = leftOut.has(index);
+    if (entry.type === "assistant") {
+      queued.clear();
+      const said = prose(entry);
+      if (said) {
+        reply = said;
+        if (!handoffTalk) closing2 = said;
+      }
+      continue;
+    }
+    if (handoffTalk) continue;
+    if (entry.type !== "user" && entry.type !== "attachment" || !typedByUser(entry)) continue;
+    const content = isObject3(entry.message) ? entry.message.content : void 0;
+    if (Array.isArray(content) && content.some((block2) => isObject3(block2) && block2.type === "tool_result")) continue;
+    const { transcript, stats } = claudeCodeJsonlToTranscript(line);
+    if (stats.userTurns !== 1) continue;
+    const text = transcript.slice(USER_PREFIX.length);
+    if (entry.type === "attachment") queued.add(text);
+    else if (queued.delete(text)) continue;
+    found.push({ time: localTime(entry.timestamp), text, answering: tail(reply) });
+    reply = "";
+    closing2 = "";
+  }
+  return { messages: found, lastReply: closing2 };
+};
+var closing = (lastReply, whole) => {
+  const text = lastReply.trim();
+  if (!text) return [];
+  const body = whole || text.length <= LAST_REPLY_LIMIT ? text : `${text.slice(0, LAST_REPLY_HEAD)}
+[\u2026 ${count(text.length - LAST_REPLY_HEAD - LAST_REPLY_TAIL)} characters of this reply left out here; the capsule file has all of it \u2026]
+${text.slice(text.length - LAST_REPLY_TAIL)}`;
+  return [`--- after the last message, the agent's latest reply ---
+${body}`];
+};
+var count = (n) => n.toLocaleString("en-US");
+var middleCut = (text, head, end, what) => `${text.slice(0, head)}
+[\u2026 ${count(text.length - head - end)} characters of ${what} left out here; the capsule file has all of it \u2026]
+${text.slice(text.length - end)}`;
+var shown = (text, whole) => {
+  if (whole) return text;
+  const cut = text.replace(PASTE, (all, open2, body, close) => body.length <= PASTE_LIMIT ? all : `${open2}${middleCut(body, PASTE_HEAD, PASTE_TAIL, "this paste")}${close}`);
+  return cut.length <= UNMARKED_LIMIT ? cut : middleCut(cut, UNMARKED_HEAD, UNMARKED_TAIL, "this message");
+};
+var cost = (text) => {
+  let wide = 0;
+  for (let i = 0; i < text.length; i += 1) if (text.charCodeAt(i) > 127) wide += 1;
+  return Math.ceil((text.length - wide) / 4 + wide / 1.5);
+};
+var block = (message, index, total, withReply, whole) => [
+  `--- ${index + 1} of ${total}${message.time ? `, ${message.time}` : ""} ---`,
+  ...withReply && message.answering ? [`(the agent had just said: ${message.answering})`] : [],
+  shown(message.text, whole)
+].join("\n");
+var intro = (total) => total === 0 ? `${HEADING}
+none found in this session.` : `${HEADING}
+Typed by the user, word for word, oldest first (${total} message${total === 1 ? "" : "s"}). Text from tasks, other sessions and the app is not in this list. Quote from here; don't reword it.`;
+var size = (blocks) => blocks.reduce((sum, text) => sum + cost(text) + 1, 0);
+var wordsPart = (messages, limit = TOTAL_TOKENS, lastReply = "") => {
+  const total = messages.length;
+  const head = intro(total);
+  const end = closing(lastReply, false);
+  if (total === 0) return [head, ...end].join("\n\n");
+  const room = limit - cost(head) - size(end);
+  const all = messages.map((message, index) => block(message, index, total, true, false));
+  if (size(all) <= room) return [head, ...all, ...end].join("\n\n");
+  const keepsReply = (index) => index >= total - WITH_REPLY || messages[index].text.length <= SHORT_ANSWER;
+  const lean = messages.map((message, index) => block(message, index, total, keepsReply(index), false));
+  const note = `(to save space, the agent's reply is shown only for short answers and for the last ${Math.min(WITH_REPLY, total)} messages)`;
+  if (size(lean) + cost(note) <= room) return [head, note, ...lean, ...end].join("\n\n");
+  const first = lean.slice(0, KEEP_FIRST);
+  const last = [];
+  let used = size(first) + cost(note) + 40;
+  for (let index = total - 1; index >= KEEP_FIRST; index -= 1) {
+    if (used + cost(lean[index]) + 1 > room && last.length > 0) break;
+    last.unshift(lean[index]);
+    used += cost(lean[index]) + 1;
+  }
+  const left = total - first.length - last.length;
+  const gap = left > 0 ? [`[\u2026 ${left} message${left === 1 ? "" : "s"} from the middle are left out here; the capsule file has all ${total} \u2026]`] : [];
+  return [head, note, ...first, ...gap, ...last, ...end].join("\n\n");
+};
+var fullWords = (messages, lastReply = "") => [intro(messages.length), ...messages.map((message, index) => block(message, index, messages.length, true, true)), ...closing(lastReply, true)].join("\n\n");
+
 // src/turns.ts
 var LOOKBACK = 3;
 var COMPARE_LETTERS = 120;
 var START_LETTERS = 20;
-var USER_PREFIX = "User:\n";
+var USER_PREFIX2 = "User:\n";
 var COMMAND_NAME = /<command-name>\s*([^<]*?)\s*<\/command-name>/;
 var COMMAND_MESSAGE = /<command-message>\s*([^<]*?)\s*<\/command-message>/;
 var COMMAND_ARGS = /<command-args>([\s\S]*?)<\/command-args>/;
 var REMINDER2 = /<system-reminder[^>]*>[\s\S]*?<\/system-reminder>/g;
 var IMAGE_MARKS = /\[\d+ screenshots?\]|\[Image #\d+\]/g;
 var NAMES_HANDOFF = /^\s*\/?(?:[\w.-]+:)?handoff/i;
-var parse2 = (line) => {
+var parse3 = (line) => {
   try {
     const value = JSON.parse(line);
     return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
@@ -27295,7 +27443,7 @@ var parse2 = (line) => {
 };
 var record2 = (value) => typeof value === "object" && value !== null ? value : {};
 var typedCommand = (line) => {
-  const entry = parse2(line);
+  const entry = parse3(line);
   if (!entry || entry.type !== "user" || entry.isMeta === true || entry.isSidechain === true || entry.isCompactSummary === true) return void 0;
   const content = record2(entry.message).content;
   if (typeof content !== "string") return void 0;
@@ -27315,7 +27463,10 @@ var lastHumanTurns = (lines2, limit) => {
       continue;
     }
     const { transcript, stats } = claudeCodeJsonlToTranscript(lines2[index]);
-    if (stats.userTurns === 1) turns.push({ line: index, text: transcript.slice(USER_PREFIX.length), queued: parse2(lines2[index])?.type === "attachment" });
+    if (stats.userTurns !== 1) continue;
+    const entry = parse3(lines2[index]);
+    if (entry && !typedByUser(entry)) continue;
+    turns.push({ line: index, text: transcript.slice(USER_PREFIX2.length), queued: entry?.type === "attachment" });
   }
   return turns;
 };
@@ -27333,7 +27484,7 @@ var findRequest = (turns, message) => {
   return typed === turns[0] || NAMES_HANDOFF.test(message) ? typed : void 0;
 };
 var isHandoffCall = (line) => {
-  const entry = parse2(line);
+  const entry = parse3(line);
   const content = entry?.type === "assistant" ? record2(entry.message).content : void 0;
   return Array.isArray(content) && content.some((item) => {
     const { type, name, input } = record2(item);
@@ -27345,15 +27496,17 @@ var isHandoffCall = (line) => {
 var leaveOutRequest = (lines2, message) => {
   const turns = lastHumanTurns(lines2, LOOKBACK);
   const request = findRequest(turns, message);
-  if (!request) return { lines: lines2, found: false };
+  if (!request) return { lines: lines2, found: false, removed: /* @__PURE__ */ new Set() };
   const newer = new Set(turns.slice(0, turns.indexOf(request)).map((turn) => turn.line));
+  const removed = /* @__PURE__ */ new Set([request.line]);
   let cutting = !request.queued;
   const after = lines2.slice(request.line + 1).filter((line, index) => {
     if (newer.has(request.line + 1 + index)) cutting = false;
     else if (!cutting) cutting = isHandoffCall(line);
+    if (cutting) removed.add(request.line + 1 + index);
     return !cutting;
   });
-  return { lines: [...lines2.slice(0, request.line), ...after], found: true };
+  return { lines: [...lines2.slice(0, request.line), ...after], found: true, removed };
 };
 
 // src/sessions.ts
@@ -27432,10 +27585,10 @@ var byPath = (root, path) => {
   if (!attempt(() => isInside(root, path))) throw new SessionError(`${path} is outside the Claude projects folder, so it is not used. ${ASK}`);
   return path;
 };
-var pad = (n) => String(n).padStart(2, "0");
+var pad2 = (n) => String(n).padStart(2, "0");
 var sessionLines = (sessions) => sessions.map((s) => {
   const d = s.modified;
-  const when = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const when = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
   return `${s.id} | ${when} | ${s.lastUserMessage.replace(/\s+/g, " ").trim()}`;
 }).join("\n");
 var resolveSession = (o) => {
@@ -27469,7 +27622,7 @@ ${AGAIN}`);
 // src/output.ts
 var OTHER_FOLDER = "Ask the user for another folder and call handoff_capsule again with it and the same handoff_request, or put the handoff in the chat.";
 var DEFAULT_DIR = ".handoff";
-var pad2 = (n) => String(n).padStart(2, "0");
+var pad3 = (n) => String(n).padStart(2, "0");
 var resolveDir = (dir, projectDir, home) => {
   const tilde = /^~(?:[\\/]+(.*))?$/.exec(dir);
   if (tilde) return resolve(home, tilde[1] ?? "");
@@ -27508,7 +27661,7 @@ var prepareOutput = (o) => {
     ignored = hasStarRule(rule);
   }
   const d = o.now;
-  const stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+  const stamp = `${d.getFullYear()}-${pad3(d.getMonth() + 1)}-${pad3(d.getDate())}-${pad3(d.getHours())}${pad3(d.getMinutes())}`;
   for (let n = 1; ; n += 1) {
     const base = `${stamp}${n === 1 ? "" : `-${n}`}`;
     const capsulePath = join2(folder, `${base}-capsule.md`);
@@ -27516,145 +27669,6 @@ var prepareOutput = (o) => {
     if (!existsSync2(capsulePath) && !existsSync2(handoffPath)) return { capsulePath, handoffPath, ignored };
   }
 };
-
-// src/words.ts
-var USER_PREFIX2 = "User:\n";
-var TYPED_TURNS = /* @__PURE__ */ new Set(["human", "sdk"]);
-var REPLY_TAIL = 200;
-var LAST_PARAGRAPH = 40;
-var PASTE = /(<pasted_content[^>]*>\n?)([\s\S]*?)(\n?<\/pasted_content[^>]*>)/g;
-var PASTE_LIMIT = 1500;
-var PASTE_HEAD = 900;
-var PASTE_TAIL = 400;
-var UNMARKED_LIMIT = 12e3;
-var UNMARKED_HEAD = 8e3;
-var UNMARKED_TAIL = 3e3;
-var TOTAL_TOKENS = 16e3;
-var KEEP_FIRST = 3;
-var WITH_REPLY = 10;
-var SHORT_ANSWER = 80;
-var HEADING = "## THE USER'S OWN MESSAGES";
-var LAST_REPLY_LIMIT = 1500;
-var LAST_REPLY_HEAD = 600;
-var LAST_REPLY_TAIL = 700;
-var isObject3 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var parse3 = (line) => {
-  try {
-    const value = JSON.parse(line);
-    return isObject3(value) ? value : void 0;
-  } catch {
-    return void 0;
-  }
-};
-var typedByUser = (entry) => {
-  if (entry.type === "attachment") return true;
-  const kind = isObject3(entry.origin) ? entry.origin.kind : entry.origin;
-  if (typeof kind === "string") return kind === "human";
-  if (entry.hostSaysNotTyped === true || entry.promptSource === "system") return false;
-  return typeof entry.turnOrigin !== "string" || TYPED_TURNS.has(entry.turnOrigin);
-};
-var pad3 = (n) => String(n).padStart(2, "0");
-var localTime = (stamp) => {
-  const d = typeof stamp === "string" ? new Date(stamp) : void 0;
-  if (!d || Number.isNaN(d.getTime())) return "";
-  return `${d.getFullYear()}-${pad3(d.getMonth() + 1)}-${pad3(d.getDate())} ${pad3(d.getHours())}:${pad3(d.getMinutes())}`;
-};
-var prose = (entry) => {
-  const message = isObject3(entry.message) ? entry.message : {};
-  if (message.model === "<synthetic>" || !Array.isArray(message.content)) return "";
-  const texts = message.content.filter((block2) => isObject3(block2) && block2.type === "text" && typeof block2.text === "string");
-  return redactSecrets(String(texts.at(-1)?.text ?? "")).trim();
-};
-var tail = (reply) => {
-  const last = reply.trim().split(/\n[ \t]*\n/).at(-1) ?? "";
-  const flat = (last.trim().length >= LAST_PARAGRAPH ? last : reply).replace(/\s+/g, " ").trim();
-  if (flat.length <= REPLY_TAIL) return flat;
-  const cut = flat.slice(flat.length - REPLY_TAIL);
-  return `\u2026 ${cut.slice(cut.indexOf(" ") + 1)}`;
-};
-var readWords = (lines2) => {
-  const found = [];
-  const queued = /* @__PURE__ */ new Set();
-  let reply = "";
-  for (const line of lines2) {
-    if (!line.includes('"user"') && !line.includes('"assistant"') && !line.includes("queued_command")) continue;
-    const entry = parse3(line);
-    if (!entry || entry.isSidechain === true) continue;
-    if (entry.type === "assistant") {
-      queued.clear();
-      reply = prose(entry) || reply;
-      continue;
-    }
-    if (entry.type !== "user" && entry.type !== "attachment" || !typedByUser(entry)) continue;
-    const content = isObject3(entry.message) ? entry.message.content : void 0;
-    if (Array.isArray(content) && content.some((block2) => isObject3(block2) && block2.type === "tool_result")) continue;
-    const { transcript, stats } = claudeCodeJsonlToTranscript(line);
-    if (stats.userTurns !== 1) continue;
-    const text = transcript.slice(USER_PREFIX2.length);
-    if (entry.type === "attachment") queued.add(text);
-    else if (queued.delete(text)) continue;
-    found.push({ time: localTime(entry.timestamp), text, answering: tail(reply) });
-    reply = "";
-  }
-  return { messages: found, lastReply: reply };
-};
-var closing = (lastReply, whole) => {
-  const text = lastReply.trim();
-  if (!text) return [];
-  const body = whole || text.length <= LAST_REPLY_LIMIT ? text : `${text.slice(0, LAST_REPLY_HEAD)}
-[\u2026 ${count(text.length - LAST_REPLY_HEAD - LAST_REPLY_TAIL)} characters of this reply left out here; the capsule file has all of it \u2026]
-${text.slice(text.length - LAST_REPLY_TAIL)}`;
-  return [`--- after the last message, the agent's latest reply ---
-${body}`];
-};
-var count = (n) => n.toLocaleString("en-US");
-var middleCut = (text, head, end, what) => `${text.slice(0, head)}
-[\u2026 ${count(text.length - head - end)} characters of ${what} left out here; the capsule file has all of it \u2026]
-${text.slice(text.length - end)}`;
-var shown = (text, whole) => {
-  if (whole) return text;
-  const cut = text.replace(PASTE, (all, open2, body, close) => body.length <= PASTE_LIMIT ? all : `${open2}${middleCut(body, PASTE_HEAD, PASTE_TAIL, "this paste")}${close}`);
-  return cut.length <= UNMARKED_LIMIT ? cut : middleCut(cut, UNMARKED_HEAD, UNMARKED_TAIL, "this message");
-};
-var cost = (text) => {
-  let wide = 0;
-  for (let i = 0; i < text.length; i += 1) if (text.charCodeAt(i) > 127) wide += 1;
-  return Math.ceil((text.length - wide) / 4 + wide / 1.5);
-};
-var block = (message, index, total, withReply, whole) => [
-  `--- ${index + 1} of ${total}${message.time ? `, ${message.time}` : ""} ---`,
-  ...withReply && message.answering ? [`(the agent had just said: ${message.answering})`] : [],
-  shown(message.text, whole)
-].join("\n");
-var intro = (total) => total === 0 ? `${HEADING}
-none found in this session.` : `${HEADING}
-Typed by the user, word for word, oldest first (${total} message${total === 1 ? "" : "s"}). Text from tasks, other sessions and the app is not in this list. Quote from here; don't reword it.`;
-var size = (blocks) => blocks.reduce((sum, text) => sum + cost(text) + 1, 0);
-var wordsPart = (messages, limit = TOTAL_TOKENS, lastReply = "") => {
-  const total = messages.length;
-  const head = intro(total);
-  const end = closing(lastReply, false);
-  if (total === 0) return [head, ...end].join("\n\n");
-  const room = limit - cost(head) - size(end);
-  const all = messages.map((message, index) => block(message, index, total, true, false));
-  if (size(all) <= room) return [head, ...all, ...end].join("\n\n");
-  const keepsReply = (index) => index >= total - WITH_REPLY || messages[index].text.length <= SHORT_ANSWER;
-  const lean = messages.map((message, index) => block(message, index, total, keepsReply(index), false));
-  const note = `(to save space, the agent's reply is shown only for short answers and for the last ${Math.min(WITH_REPLY, total)} messages)`;
-  if (size(lean) + cost(note) <= room) return [head, note, ...lean, ...end].join("\n\n");
-  const first = lean.slice(0, KEEP_FIRST);
-  const last = [];
-  let used = size(first) + cost(note) + 40;
-  for (let index = total - 1; index >= KEEP_FIRST; index -= 1) {
-    if (used + cost(lean[index]) + 1 > room && last.length > 0) break;
-    last.unshift(lean[index]);
-    used += cost(lean[index]) + 1;
-  }
-  const left = total - first.length - last.length;
-  const gap = left > 0 ? [`[\u2026 ${left} message${left === 1 ? "" : "s"} from the middle are left out here; the capsule file has all ${total} \u2026]`] : [];
-  return [head, note, ...first, ...gap, ...last, ...end].join("\n\n");
-};
-var fullWords = (messages, lastReply = "") => [intro(messages.length), ...messages.map((message, index) => block(message, index, messages.length, true, true)), ...closing(lastReply, true)].join("\n\n");
 
 // src/tools.ts
 var MB = 1024 * 1024;
@@ -27667,14 +27681,14 @@ var handoffCapsule = async (args, ctx) => {
   const info = resolveSession({ ref: args.session, message: args.handoff_request, root: projectsRoot(ctx.env), projectDir: ctx.projectDir, now: ctx.now });
   const all = readLines(info.path);
   const keep = args.only_handoff === false;
-  const { lines: lines2, found } = keep ? { lines: all, found: false } : leaveOutRequest(all, args.handoff_request);
+  const { lines: lines2, found, removed } = keep ? { lines: all, found: false, removed: /* @__PURE__ */ new Set() } : leaveOutRequest(all, args.handoff_request);
   const started = performance.now();
   const result = await makeCapsule(lines2.join("\n"));
   const ms = Math.round(performance.now() - started);
   const size2 = (statSync2(info.path).size / MB).toFixed(1);
   const out = prepareOutput({ dir: args.output_dir, projectDir: ctx.projectDir, now: ctx.now });
   const git = `kept out of git: ${out.ignored ? "yes" : "not by HANDOFF, check this folder"}`;
-  const words = readWords(lines2);
+  const words = readWords(all, removed);
   if (!result) {
     return ["capsule: none, this session is too short to shrink", `write the handoff to: ${out.handoffPath}`, `session: ${info.id} (${size2} MB)`, git, "", TOO_SHORT].join("\n");
   }
