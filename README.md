@@ -52,11 +52,13 @@ On one Windows PC, a 29 MB session that had been compacted took a third of a sec
 
 The plugin is for Claude Code. The server inside it also reads Codex, Kilo Code and OpenCode sessions, and the skill is one plain `SKILL.md` that other agents can load.
 
-In Codex, add the server and copy the `skills/handoff` folder into `~/.codex/skills/`. Until the server is on npm, build it from [VantaCore](https://github.com/Vullki/VantaCore/tree/main/mcp#install) first:
+In Codex, add the server, which is the npm package [vantacore-mcp](https://www.npmjs.com/package/vantacore-mcp), and copy the `skills/handoff` folder into `~/.codex/skills/`:
 
 ```text
-codex mcp add vantacore -- node /full/path/to/VantaCore/mcp/dist/vantacore-mcp.mjs
+codex mcp add vantacore -- npx -y vantacore-mcp
 ```
+
+Any other agent that can start a local MCP server takes the same command, `npx -y vantacore-mcp`.
 
 Then say "handoff" there. This was run end to end on 2026-12-31: a Codex session wrote a handoff, and a new Codex session continued from it. Kilo Code and OpenCode sessions were read from real session files only, not from inside those apps.
 

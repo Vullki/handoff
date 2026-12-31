@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 -- Unreleased
+## 1.1.0 -- 2026-12-31
 
 - The server in the plugin (VantaCore MCP server 1.2.0) also reads Codex, Kilo Code and OpenCode sessions. What you typed is taken from each agent's own record of it.
 - The skill works outside Claude Code: it names the tools both ways, and no longer needs a session id it can't know. Tried end to end in Codex.
