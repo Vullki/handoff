@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 var __defProp = Object.defineProperty;
-var __export = (target, all) => {
+var __export = (target2, all) => {
   for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+    __defProp(target2, name, { get: all[name], enumerable: true });
 };
 
 // node_modules/@modelcontextprotocol/server/dist/chunk-DW13PfO2.mjs
@@ -27,10 +27,10 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp2(target, "default", {
+var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp2(target2, "default", {
   value: mod,
   enumerable: true
-}) : target, mod));
+}) : target2, mod));
 
 // node_modules/@modelcontextprotocol/server/dist/dialects-DUu5i6nd.mjs
 var DRAFT_2020_12_URIS = /* @__PURE__ */ new Set(["https://json-schema.org/draft/2020-12/schema", "http://json-schema.org/draft/2020-12/schema"]);
@@ -217,8 +217,8 @@ function defineLazy(object2, key, getter) {
 function objectClone(obj) {
   return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));
 }
-function assignProp(target, prop, value) {
-  Object.defineProperty(target, prop, {
+function assignProp(target2, prop, value) {
+  Object.defineProperty(target2, prop, {
     value,
     writable: true,
     enumerable: true,
@@ -232,8 +232,8 @@ function rawShape(def) {
 function sourceShape(schema) {
   return rawShape(schema._zod.def) ?? schema._zod.def.shape;
 }
-function deferProp(target, key, getter) {
-  Object.defineProperty(target, key, {
+function deferProp(target2, key, getter) {
+  Object.defineProperty(target2, key, {
     get() {
       const value = getter();
       assignProp(this, key, value);
@@ -243,36 +243,36 @@ function deferProp(target, key, getter) {
     configurable: true
   });
 }
-function putProp(target, key, value) {
-  if (key in target)
-    assignProp(target, key, value);
+function putProp(target2, key, value) {
+  if (key in target2)
+    assignProp(target2, key, value);
   else
-    target[key] = value;
+    target2[key] = value;
 }
-function mirrorShape(target, source, keys, wrap) {
+function mirrorShape(target2, source, keys, wrap) {
   const raw = sourceShape(source);
   for (const key of keys) {
     const desc = Object.getOwnPropertyDescriptor(raw, key);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
-      deferProp(target, key, () => {
+      deferProp(target2, key, () => {
         const value = source._zod.def.shape[key];
         return wrap ? wrap(value, key) : value;
       });
     } else
-      putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp(target2, key, wrap ? wrap(desc.value, key) : desc.value);
   }
 }
-function mirrorProps(target, source) {
+function mirrorProps(target2, source) {
   for (const key of Reflect.ownKeys(source)) {
     const desc = Object.getOwnPropertyDescriptor(source, key);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target, key, () => source[key]);
+      deferProp(target2, key, () => source[key]);
     else
-      putProp(target, key, desc.value);
+      putProp(target2, key, desc.value);
   }
 }
 function mergeDefs(...defs) {
@@ -451,35 +451,35 @@ function normalizeParams(_params) {
   return params;
 }
 function createTransparentProxy(getter) {
-  let target;
+  let target2;
   return new Proxy({}, {
     get(_, prop, receiver) {
-      target ?? (target = getter());
-      return Reflect.get(target, prop, receiver);
+      target2 ?? (target2 = getter());
+      return Reflect.get(target2, prop, receiver);
     },
     set(_, prop, value, receiver) {
-      target ?? (target = getter());
-      return Reflect.set(target, prop, value, receiver);
+      target2 ?? (target2 = getter());
+      return Reflect.set(target2, prop, value, receiver);
     },
     has(_, prop) {
-      target ?? (target = getter());
-      return Reflect.has(target, prop);
+      target2 ?? (target2 = getter());
+      return Reflect.has(target2, prop);
     },
     deleteProperty(_, prop) {
-      target ?? (target = getter());
-      return Reflect.deleteProperty(target, prop);
+      target2 ?? (target2 = getter());
+      return Reflect.deleteProperty(target2, prop);
     },
     ownKeys(_) {
-      target ?? (target = getter());
-      return Reflect.ownKeys(target);
+      target2 ?? (target2 = getter());
+      return Reflect.ownKeys(target2);
     },
     getOwnPropertyDescriptor(_, prop) {
-      target ?? (target = getter());
-      return Reflect.getOwnPropertyDescriptor(target, prop);
+      target2 ?? (target2 = getter());
+      return Reflect.getOwnPropertyDescriptor(target2, prop);
     },
     defineProperty(_, prop, descriptor) {
-      target ?? (target = getter());
-      return Reflect.defineProperty(target, prop, descriptor);
+      target2 ?? (target2 = getter());
+      return Reflect.defineProperty(target2, prop, descriptor);
     }
   });
 }
@@ -959,10 +959,10 @@ function $constructor(name, initializer3, proto, params) {
       let up = own2;
       while (up && up !== ctorProto)
         up = Object.getPrototypeOf(up);
-      const target = up ?? own2;
-      if (!initialized.has(target)) {
-        initialized.add(target);
-        members(target, protoMembers);
+      const target2 = up ?? own2;
+      if (!initialized.has(target2)) {
+        initialized.add(target2);
+        members(target2, protoMembers);
       }
     }
     const proto2 = _.prototype;
@@ -1242,17 +1242,17 @@ var validateAsync = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse4 = _parse(_Err);
+  const parse6 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse4(schema, value, ctx, finalizeParams(fn, _params));
+    return parse6(schema, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var _decode = (_Err) => {
-  const parse4 = _parse(_Err);
+  const parse6 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse4(schema, value, _ctx, finalizeParams(fn, _params));
+    return parse6(schema, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
@@ -2293,7 +2293,7 @@ function capSize(inst, size2) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse4 = inst._zod.parse;
+  const parse6 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size2(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -2307,7 +2307,7 @@ function capSize(inst, size2) {
         }
       }
     }
-    return parse4(payload, ctx);
+    return parse6(payload, ctx);
   };
 }
 var arraySize = (input) => Array.isArray(input) ? input.length : -1;
@@ -2489,7 +2489,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject4 = isObject;
+  const isObject7 = isObject;
   const catchall = def.catchall;
   let value;
   const memo4 = globalConfig.memoizer;
@@ -2497,7 +2497,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input = payload.value;
-    if (!isObject4(input)) {
+    if (!isObject7(input)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -2633,7 +2633,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject4 = isObject;
+  const isObject7 = isObject;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -2642,7 +2642,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input = payload.value;
-    if (!isObject4(input)) {
+    if (!isObject7(input)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -3420,7 +3420,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve2) {
+function isRecursive(inst, stack, resolve3) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -3430,7 +3430,7 @@ function isRecursive(inst, stack, resolve2) {
   let result = NONE;
   const check = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve2);
+      const answer = isRecursive(child, stack, resolve3);
       if (answer > result)
         result = answer;
     }
@@ -3441,7 +3441,7 @@ function isRecursive(inst, stack, resolve2) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve3) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -3505,7 +3505,7 @@ function isRecursive(inst, stack, resolve2) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve3 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -4370,26 +4370,26 @@ function _check(fn, params) {
 }
 
 // node_modules/zod/v4/core/to-json-schema.js
-function assignProps(target, ...sources) {
+function assignProps(target2, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
       if (Object.prototype.propertyIsEnumerable.call(source, key)) {
-        assignProp(target, key, source[key]);
+        assignProp(target2, key, source[key]);
       }
     }
   }
-  return target;
+  return target2;
 }
 function initializeContext(params) {
-  let target = params?.target ?? "draft-2020-12";
-  if (target === "draft-4")
-    target = "draft-04";
-  if (target === "draft-7")
-    target = "draft-07";
+  let target2 = params?.target ?? "draft-2020-12";
+  if (target2 === "draft-4")
+    target2 = "draft-04";
+  if (target2 === "draft-7")
+    target2 = "draft-07";
   return {
     processors: params.processors ?? {},
     metadataRegistry: params?.metadata ?? globalRegistry,
-    target,
+    target: target2,
     unrepresentable: params?.unrepresentable ?? "throw",
     override: params?.override ?? (() => {
     }),
@@ -4892,8 +4892,8 @@ var createToJSONSchemaMethod = (schema, processors = {}) => (params) => {
   return finalize(ctx, schema);
 };
 var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) => {
-  const { libraryOptions, target } = params ?? {};
-  const ctx = initializeContext({ ...libraryOptions ?? {}, target, io, processors });
+  const { libraryOptions, target: target2 } = params ?? {};
+  const ctx = initializeContext({ ...libraryOptions ?? {}, target: target2, io, processors });
   processSchema(schema, ctx);
   extractDefs(ctx, schema);
   return finalize(ctx, schema);
@@ -4963,8 +4963,8 @@ var contributors = {
 function aggregateChecks(schema) {
   const agg = {};
   const def = schema._zod.def;
-  const list = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
-  for (const ch of list)
+  const list2 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  for (const ch of list2)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
   const bag = schema._zod.bag;
   if (bag.minimum !== void 0)
@@ -5789,8 +5789,8 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   catch(params) {
     return _catch(this, params);
   },
-  pipe(target) {
-    return pipe(this, target);
+  pipe(target2) {
+    return pipe(this, target2);
   },
   readonly() {
     return readonly(this);
@@ -7963,8 +7963,8 @@ var NoopContextManager = class {
   with(_context, fn, thisArg, ...args) {
     return fn.call(thisArg, ...args);
   }
-  bind(_context, target) {
-    return target;
+  bind(_context, target2) {
+    return target2;
   }
   enable() {
     return this;
@@ -8019,8 +8019,8 @@ var ContextAPI = class _ContextAPI {
    * @param context context to bind to the event emitter or function. Defaults to the currently active context
    * @param target function or event emitter to bind
    */
-  bind(context3, target) {
-    return this._getContextManager().bind(context3, target);
+  bind(context3, target2) {
+    return this._getContextManager().bind(context3, target2);
   }
   _getContextManager() {
     return getGlobal(API_NAME2) || NOOP_CONTEXT_MANAGER;
@@ -11732,14 +11732,14 @@ function inputRequiredRoundsExceededMessage(method, maxRounds) {
   return `Multi-round-trip request '${method}' still required input after ${maxRounds} rounds (inputRequired.maxRounds)`;
 }
 function sleep(ms, signal) {
-  return new Promise((resolve2, reject) => {
+  return new Promise((resolve3, reject) => {
     if (signal?.aborted) {
       reject(signal.reason instanceof SdkError ? signal.reason : new SdkError(SdkErrorCode.RequestTimeout, String(signal.reason)));
       return;
     }
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);
-      resolve2();
+      resolve3();
     }, ms);
     const onAbort = () => {
       clearTimeout(timer);
@@ -12496,7 +12496,7 @@ var Protocol = class {
     const flowStartedAt = Date.now();
     let onAbort;
     let cleanupMessageId;
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve3, reject) => {
       const earlyReject = (error2) => {
         reject(error2);
       };
@@ -12571,7 +12571,7 @@ var Protocol = class {
             return;
           }
           validateStandardSchema(resultSchema, response.result).then((parseResult) => {
-            if (parseResult.success) resolve2(parseResult.data);
+            if (parseResult.success) resolve3(parseResult.data);
             else reject(new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult.error}`));
           }, reject);
           return;
@@ -12599,7 +12599,7 @@ var Protocol = class {
             type: "result",
             result: response.result
           });
-          if (options?.allowInputRequired === true) return resolve2(manualInputRequiredValue(decoded));
+          if (options?.allowInputRequired === true) return resolve3(manualInputRequiredValue(decoded));
           const flow = {
             codec,
             request,
@@ -12612,7 +12612,7 @@ var Protocol = class {
             }, resultSchema, legOptions, acceptExtensionResultTypes)
           };
           const inputRequired$1 = decoded;
-          return resolve2(runInScope(scope, () => this._resolveNonCompleteResult(inputRequired$1, flow)));
+          return resolve3(runInScope(scope, () => this._resolveNonCompleteResult(inputRequired$1, flow)));
         }
         const result = decoded.result;
         validateStandardSchema(resultSchema, result).then((parseResult) => {
@@ -12621,7 +12621,7 @@ var Protocol = class {
               type: "result",
               result: response.result
             });
-            resolve2(parseResult.data);
+            resolve3(parseResult.data);
           } else {
             const error2 = new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult.error}`);
             scope?.end({
@@ -13036,17 +13036,17 @@ function guardLogger(logger) {
     debug: (...args) => console.debug(...args),
     warn: (...args) => console.warn(...args)
   };
-  const target = logger;
+  const target2 = logger;
   return {
     debug: (...args) => {
       try {
-        target.debug?.(...args);
+        target2.debug?.(...args);
       } catch {
       }
     },
     warn: (...args) => {
       try {
-        target.warn?.(...args);
+        target2.warn?.(...args);
       } catch {
       }
     }
@@ -13066,8 +13066,8 @@ var require_content_type = /* @__PURE__ */ __commonJSMin(((exports) => {
   var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
   var QESC_REGEXP = /\\([\u000b\u0020-\u00ff])/g;
   var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-  exports.parse = parse4;
-  function parse4(string3) {
+  exports.parse = parse6;
+  function parse6(string3) {
     if (!string3) throw new TypeError("argument string is required");
     var header = typeof string3 === "object" ? getcontenttype(string3) : string3;
     if (typeof header !== "string") throw new TypeError("argument string is required to be a string");
@@ -13186,7 +13186,7 @@ function openTelemetryInstrumentation(scopeName) {
     return durations[side];
   };
   const extract = (ctx, carrier) => propagation.extract(ctx, carrier, metaGetter);
-  const finish = (span, side, method, target, metricAttributes, outcome, started) => {
+  const finish = (span, side, method, target2, metricAttributes, outcome, started) => {
     let errorType;
     switch (outcome.type) {
       case "result":
@@ -13234,7 +13234,7 @@ function openTelemetryInstrumentation(scopeName) {
       span.setAttribute("error.type", errorType);
       metricAttributes["error.type"] ??= errorType;
     }
-    if (side === "server" && target !== void 0 && !recognisedTarget(outcome)) {
+    if (side === "server" && target2 !== void 0 && !recognisedTarget(outcome)) {
       span.updateName(method);
       delete metricAttributes["gen_ai.tool.name"];
       delete metricAttributes["gen_ai.prompt.name"];
@@ -13245,10 +13245,10 @@ function openTelemetryInstrumentation(scopeName) {
   return {
     send(operation) {
       if (SKIPPED_METHODS.has(operation.method)) return;
-      const target = targetOf(operation);
-      const attributes = startAttributes(operation, operation.method, target, "client");
+      const target2 = targetOf(operation);
+      const attributes = startAttributes(operation, operation.method, target2, "client");
       const parent = extract(context.active(), operation.carrier);
-      const span = tracer().startSpan(spanName(operation.method, target), {
+      const span = tracer().startSpan(spanName(operation.method, target2), {
         kind: SpanKind.CLIENT,
         attributes
       }, parent);
@@ -13260,14 +13260,14 @@ function openTelemetryInstrumentation(scopeName) {
       const started = performance.now();
       return {
         run: (fn) => context.with(spanContext, fn),
-        end: (outcome) => finish(span, "client", operation.method, target, metricAttributes, outcome, started)
+        end: (outcome) => finish(span, "client", operation.method, target2, metricAttributes, outcome, started)
       };
     },
     receive(operation) {
       if (SKIPPED_METHODS.has(operation.method)) return;
       const method = operation.knownMethod ? operation.method : "_OTHER";
-      const target = operation.knownMethod ? targetOf(operation) : void 0;
-      const attributes = startAttributes(operation, method, target, "server");
+      const target2 = operation.knownMethod ? targetOf(operation) : void 0;
+      const attributes = startAttributes(operation, method, target2, "server");
       if (operation.httpRequest !== void 0) {
         attributes["network.protocol.name"] = "http";
         attributes["network.transport"] = "tcp";
@@ -13277,7 +13277,7 @@ function openTelemetryInstrumentation(scopeName) {
       const ambient = trace.getSpanContext(active);
       const remote = trace.getSpanContext(parent);
       const links = remote !== void 0 && remote !== ambient && isSpanContextValid(remote) && ambient !== void 0 && isSpanContextValid(ambient) ? [{ context: ambient }] : [];
-      const span = tracer().startSpan(spanName(method, target), {
+      const span = tracer().startSpan(spanName(method, target2), {
         kind: SpanKind.SERVER,
         attributes,
         links
@@ -13287,7 +13287,7 @@ function openTelemetryInstrumentation(scopeName) {
       const started = performance.now();
       return {
         run: (fn) => context.with(spanContext, fn),
-        end: (outcome) => finish(span, "server", method, target, metricAttributes, outcome, started)
+        end: (outcome) => finish(span, "server", method, target2, metricAttributes, outcome, started)
       };
     }
   };
@@ -13297,10 +13297,10 @@ function targetOf(operation) {
   const name = operation.params?.name;
   return typeof name === "string" ? name : void 0;
 }
-function spanName(method, target) {
-  return target === void 0 ? method : `${method} ${target}`;
+function spanName(method, target2) {
+  return target2 === void 0 ? method : `${method} ${target2}`;
 }
-function startAttributes(operation, method, target, side) {
+function startAttributes(operation, method, target2, side) {
   const attributes = { "mcp.method.name": method };
   if (operation.id !== void 0) attributes["jsonrpc.request.id"] = String(operation.id);
   const requested = operation.method === "initialize" ? operation.params?.protocolVersion : void 0;
@@ -13310,9 +13310,9 @@ function startAttributes(operation, method, target, side) {
   if (operation.sessionId !== void 0) attributes["mcp.session.id"] = operation.sessionId;
   if (method === "tools/call") {
     attributes["gen_ai.operation.name"] = "execute_tool";
-    if (target !== void 0) attributes["gen_ai.tool.name"] = target;
+    if (target2 !== void 0) attributes["gen_ai.tool.name"] = target2;
   }
-  if (method === "prompts/get" && target !== void 0) attributes["gen_ai.prompt.name"] = target;
+  if (method === "prompts/get" && target2 !== void 0) attributes["gen_ai.prompt.name"] = target2;
   if (RESOURCE_URI_METHODS.has(method)) {
     const uri = operation.params?.uri;
     if (typeof uri === "string") attributes["mcp.resource.uri"] = uri;
@@ -13542,15 +13542,15 @@ var PerRequestHTTPServerTransport = class {
     };
     if (isJSONRPCRequest(message)) {
       this._requestId = message.id;
-      let resolve2;
+      let resolve3;
       let reject;
       const promise = new Promise((promiseResolve, promiseReject) => {
-        resolve2 = promiseResolve;
+        resolve3 = promiseResolve;
         reject = promiseReject;
       });
       this._deferredResponse = {
         promise,
-        resolve: resolve2,
+        resolve: resolve3,
         reject,
         settled: false
       };
@@ -13695,10 +13695,10 @@ var PerRequestHTTPServerTransport = class {
   drained() {
     if (this.backlog() === 0) return Promise.resolve();
     if (this._drained === void 0) {
-      let resolve2;
+      let resolve3;
       this._drained = {
-        promise: new Promise((settle2) => resolve2 = settle2),
-        resolve: resolve2
+        promise: new Promise((settle2) => resolve3 = settle2),
+        resolve: resolve3
       };
     }
     return this._drained.promise;
@@ -16323,7 +16323,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
     ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
     const schOrFunc = root.refs[ref];
     if (schOrFunc) return schOrFunc;
-    let _sch = resolve2.call(this, root, ref);
+    let _sch = resolve3.call(this, root, ref);
     if (_sch === void 0) {
       const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
       const { schemaId } = this.opts;
@@ -16349,7 +16349,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
   function sameSchemaEnv(s1, s2) {
     return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
   }
-  function resolve2(root, ref) {
+  function resolve3(root, ref) {
     let sch;
     while (typeof (sch = this.refs[ref]) == "string") ref = sch;
     return sch || this.schemas[ref] || resolveSchema.call(this, root, ref);
@@ -17062,10 +17062,10 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   }
   function normalize(uri, options) {
     if (typeof uri === "string") uri = normalizeString(uri, options);
-    else if (typeof uri === "object") uri = parse4(serialize(uri, options), options);
+    else if (typeof uri === "object") uri = parse6(serialize(uri, options), options);
     return uri;
   }
-  function resolve2(baseURI, relativeURI, options) {
+  function resolve3(baseURI, relativeURI, options) {
     const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
     const { parsed: baseParsed, malformedAuthorityOrPort: baseMalformed, malformedPercentEncoding: baseMalformedPercentEncoding, malformedSchemeSpecific: baseMalformedSchemeSpecific, malformedHost: baseMalformedHost, malformedScheme: baseMalformedScheme } = parseWithStatus(baseURI, schemelessOptions);
     const { parsed: relativeParsed, malformedAuthorityOrPort: relativeMalformed, malformedPercentEncoding: relativeMalformedPercentEncoding, malformedSchemeSpecific: relativeMalformedSchemeSpecific, malformedHost: relativeMalformedHost, malformedScheme: relativeMalformedScheme } = parseWithStatus(relativeURI, schemelessOptions);
@@ -17081,51 +17081,51 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     schemelessOptions.skipEscape = true;
     return serialize(resolved, schemelessOptions);
   }
-  function resolveComponent(base, relative3, options, skipNormalization) {
-    const target = {};
+  function resolveComponent(base, relative4, options, skipNormalization) {
+    const target2 = {};
     if (!skipNormalization) {
-      base = parse4(serialize(base, options), options);
-      relative3 = parse4(serialize(relative3, options), options);
+      base = parse6(serialize(base, options), options);
+      relative4 = parse6(serialize(relative4, options), options);
     }
     options = options || {};
-    if (!options.tolerant && relative3.scheme) {
-      target.scheme = relative3.scheme;
-      target.userinfo = relative3.userinfo;
-      target.host = relative3.host;
-      target.port = relative3.port;
-      target.path = removeDotSegments(relative3.path || "");
-      target.query = relative3.query;
+    if (!options.tolerant && relative4.scheme) {
+      target2.scheme = relative4.scheme;
+      target2.userinfo = relative4.userinfo;
+      target2.host = relative4.host;
+      target2.port = relative4.port;
+      target2.path = removeDotSegments(relative4.path || "");
+      target2.query = relative4.query;
     } else {
-      if (relative3.userinfo !== void 0 || relative3.host !== void 0 || relative3.port !== void 0) {
-        target.userinfo = relative3.userinfo;
-        target.host = relative3.host;
-        target.port = relative3.port;
-        target.path = removeDotSegments(relative3.path || "");
-        target.query = relative3.query;
+      if (relative4.userinfo !== void 0 || relative4.host !== void 0 || relative4.port !== void 0) {
+        target2.userinfo = relative4.userinfo;
+        target2.host = relative4.host;
+        target2.port = relative4.port;
+        target2.path = removeDotSegments(relative4.path || "");
+        target2.query = relative4.query;
       } else {
-        if (!relative3.path) {
-          target.path = base.path;
-          if (relative3.query !== void 0) target.query = relative3.query;
-          else target.query = base.query;
+        if (!relative4.path) {
+          target2.path = base.path;
+          if (relative4.query !== void 0) target2.query = relative4.query;
+          else target2.query = base.query;
         } else {
-          if (relative3.path[0] === "/") target.path = removeDotSegments(relative3.path);
+          if (relative4.path[0] === "/") target2.path = removeDotSegments(relative4.path);
           else {
             const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
-            if (baseHasAuthority && !base.path) target.path = "/" + relative3.path;
-            else if (!base.path) target.path = relative3.path;
-            else target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative3.path;
-            target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
+            if (baseHasAuthority && !base.path) target2.path = "/" + relative4.path;
+            else if (!base.path) target2.path = relative4.path;
+            else target2.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative4.path;
+            target2.path = base.scheme === void 0 && !baseHasAuthority && target2.path[0] !== "/" ? removeDotSegmentsRelative(target2.path) : removeDotSegments(target2.path);
           }
-          target.query = relative3.query;
+          target2.query = relative4.query;
         }
-        target.userinfo = base.userinfo;
-        target.host = base.host;
-        target.port = base.port;
+        target2.userinfo = base.userinfo;
+        target2.host = base.host;
+        target2.port = base.port;
       }
-      target.scheme = base.scheme;
+      target2.scheme = base.scheme;
     }
-    target.fragment = relative3.fragment;
-    return target;
+    target2.fragment = relative4.fragment;
+    return target2;
   }
   function equal(uriA, uriB, options) {
     const normalizedA = normalizeComparableURI(uriA, options);
@@ -17334,7 +17334,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
       malformedScheme
     };
   }
-  function parse4(uri, opts) {
+  function parse6(uri, opts) {
     return parseWithStatus(uri, opts).parsed;
   }
   function normalizeString(uri, opts) {
@@ -17365,11 +17365,11 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   const fastUri = {
     SCHEMES,
     normalize,
-    resolve: resolve2,
+    resolve: resolve3,
     resolveComponent,
     equal,
     serialize,
-    parse: parse4
+    parse: parse6
   };
   module.exports = fastUri;
   module.exports.default = fastUri;
@@ -21069,11 +21069,11 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     if (!f) throw new Error(`Unknown format "${name}"`);
     return f;
   };
-  function addFormats2(ajv, list, fs, exportName) {
+  function addFormats2(ajv, list2, fs, exportName) {
     var _a3;
     var _b;
     (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
-    for (const f of list) ajv.addFormat(f, fs[f]);
+    for (const f of list2) ajv.addFormat(f, fs[f]);
   }
   module.exports = exports = formatsPlugin;
   Object.defineProperty(exports, "__esModule", { value: true });
@@ -22913,7 +22913,7 @@ var StdioServerTransport = class {
   }
   send(message) {
     if (this._closed) return Promise.reject(/* @__PURE__ */ new Error("StdioServerTransport is closed"));
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve3, reject) => {
       const json = serializeMessage(message);
       let settled = false;
       const onError = (error2) => {
@@ -22928,14 +22928,14 @@ var StdioServerTransport = class {
         settled = true;
         this._stdout.off("error", onError);
         this._stdout.off("drain", onDrain);
-        resolve2();
+        resolve3();
       };
       this._stdout.once("error", onError);
       if (this._stdout.write(json)) {
         if (settled) return;
         settled = true;
         this._stdout.off("error", onError);
-        resolve2();
+        resolve3();
       } else if (!settled) this._stdout.once("drain", onDrain);
     });
   }
@@ -22989,14 +22989,14 @@ var StdioConnectionChannel = class {
   */
   async whenRequestsAnswered(timeoutMs) {
     if (this._closed || this._pendingRequests.size === 0) return true;
-    return await new Promise((resolve2) => {
+    return await new Promise((resolve3) => {
       const waiter = () => {
         clearTimeout(timer);
-        resolve2(true);
+        resolve3(true);
       };
       const timer = setTimeout(() => {
         this._drainWaiters = this._drainWaiters.filter((pending) => pending !== waiter);
-        resolve2(false);
+        resolve3(false);
       }, timeoutMs);
       this._drainWaiters.push(waiter);
     });
@@ -23339,8 +23339,8 @@ function toError(value) {
 }
 
 // src/tools.ts
-import { statSync as statSync2, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname } from "node:path";
+import { writeFileSync as writeFileSync2 } from "node:fs";
+import { dirname as dirname2 } from "node:path";
 
 // ../frontend/src/engine/redact.ts
 var KEY_HEADER = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/g;
@@ -23536,8 +23536,8 @@ var claudeCodeJsonlToTranscript = (text) => {
           if (prose2) turn("assistant").push({ text: prose2 });
         } else if (block2.type === "tool_use") {
           const name = typeof block2.name === "string" ? block2.name : "tool";
-          const target = toolTarget(block2.input);
-          const part = { text: `exec: ${name}${target ? ` ${target}` : ""}`, toolName: name };
+          const target2 = toolTarget(block2.input);
+          const part = { text: `exec: ${name}${target2 ? ` ${target2}` : ""}`, toolName: name };
           if (typeof block2.id === "string") {
             part.toolId = block2.id;
             openCalls.set(block2.id, part);
@@ -24986,11 +24986,11 @@ ${this.cleanPathText(entry.text)}
     const pieces = [];
     let cursor = 0;
     while (cursor < trimmed.length) {
-      const target = Math.min(cursor + maxLength, trimmed.length);
-      const punctuation = trimmed.lastIndexOf(".", target);
-      const newline = trimmed.lastIndexOf("\n", target);
+      const target2 = Math.min(cursor + maxLength, trimmed.length);
+      const punctuation = trimmed.lastIndexOf(".", target2);
+      const newline = trimmed.lastIndexOf("\n", target2);
       const splitAt = Math.max(punctuation, newline);
-      const end = splitAt > cursor + maxLength * 0.45 ? splitAt + 1 : target;
+      const end = splitAt > cursor + maxLength * 0.45 ? splitAt + 1 : target2;
       pieces.push(trimmed.slice(cursor, end).trim());
       cursor = end;
     }
@@ -25486,11 +25486,11 @@ ${this.cleanPathText(entry.text)}
   }
   resultSummary(text) {
     const quoted = text.match(/"(?:file_path|path|command|cmd)"\s*:\s*"((?:\\.|[^"\\])*)"/);
-    const target = this.cleanDisplayPath((quoted?.[1] ?? "tool result").replace(/\\"/g, '"').replace(/\s+/g, " ").trim());
+    const target2 = this.cleanDisplayPath((quoted?.[1] ?? "tool result").replace(/\\"/g, '"').replace(/\s+/g, " ").trim());
     const ok = /"success"\s*:\s*true/i.test(text) || /"exitCode"\s*:\s*0\b/.test(text);
     const failed = !ok && (/"success"\s*:\s*false/i.test(text) || /"exitCode"\s*:\s*(?!0\b)\d/.test(text) || this.realErrorValue(text));
     const status = failed ? "failed" : ok ? "succeeded" : "returned";
-    return `${target || "tool result"} ${status}`.slice(0, 160);
+    return `${target2 || "tool result"} ${status}`.slice(0, 160);
   }
   realErrorValue(text) {
     const match = text.match(/"error"\s*:\s*(null|false|true|-?\d+(?:\.\d+)?|"(?:\\.|[^"\\])*"|[[{])/i);
@@ -25507,11 +25507,11 @@ ${this.cleanPathText(entry.text)}
     const execLine = text.match(/^exec:[ \t]+(.+)$/im)?.[1];
     const execTarget = execLine?.replace(/^\S+[ \t]*/, "");
     const raw = (quoted ?? inline ?? execTarget ?? "").replace(/\\"/g, '"').replace(/\s+/g, " ").trim();
-    const target = /\s/.test(raw) ? raw : this.cleanDisplayPath(raw);
-    if (!target) return "";
-    const isLink = /^https?:\/\/\S+$/i.test(target);
-    if (!isLink && !this.looksLikeCommand(target) && !this.pathHits(target).length && !this.isCodeOrConfigFile(target)) return "";
-    return target.slice(0, 160);
+    const target2 = /\s/.test(raw) ? raw : this.cleanDisplayPath(raw);
+    if (!target2) return "";
+    const isLink = /^https?:\/\/\S+$/i.test(target2);
+    if (!isLink && !this.looksLikeCommand(target2) && !this.pathHits(target2).length && !this.isCodeOrConfigFile(target2)) return "";
+    return target2.slice(0, 160);
   }
   stripToolPayloads(text) {
     return memo3(this.strippedTexts, text, () => this.stripToolBlocks(text));
@@ -26211,11 +26211,11 @@ ${this.cleanPathText(entry.text)}
     return commands * 2 >= lines2.length;
   }
   listCodeFences(text) {
-    const blocks = [];
+    const blocks2 = [];
     for (const span of this.codeFenceSpans(text)) {
-      blocks.push({ text: this.fenceText(span.text), start: span.start });
+      blocks2.push({ text: this.fenceText(span.text), start: span.start });
     }
-    return blocks;
+    return blocks2;
   }
   keepCodeBlock(start, length, block2, text) {
     if (length > 0 && start / length >= 0.9) return true;
@@ -26227,12 +26227,12 @@ ${this.cleanPathText(entry.text)}
   }
   codeBlockReport(text, fold) {
     const normalized = text.replace(/\r\n/g, "\n");
-    const blocks = this.listCodeFences(normalized);
+    const blocks2 = this.listCodeFences(normalized);
     const foldedKeys = new Set(
       fold.entries.filter((entry) => entry.kind === "CODE").map((entry) => this.normalizeForDedupe("CODE", entry.text))
     );
     const groups = /* @__PURE__ */ new Map();
-    for (const block2 of blocks) {
+    for (const block2 of blocks2) {
       const key = this.normalizeForDedupe("CODE", block2.text);
       groups.set(key, (groups.get(key) ?? 0) + 1);
     }
@@ -26243,7 +26243,7 @@ ${this.cleanPathText(entry.text)}
     let keptCount = 0;
     let foldedCount = 0;
     let droppedCount = 0;
-    for (const block2 of blocks) {
+    for (const block2 of blocks2) {
       const key = this.normalizeForDedupe("CODE", block2.text);
       if ((groups.get(key) ?? 0) >= 2 && foldedKeys.has(key)) {
         foldedCount += 1;
@@ -26270,10 +26270,10 @@ ${this.cleanPathText(entry.text)}
       droppedCount += 1;
     }
     return {
-      summary: `code blocks: ${blocks.length} in input, ${keptCount} kept inline, ${foldedCount} stored in dictionary, ${droppedCount} dropped`,
+      summary: `code blocks: ${blocks2.length} in input, ${keptCount} kept inline, ${foldedCount} stored in dictionary, ${droppedCount} dropped`,
       kept,
       stored,
-      input: blocks.length,
+      input: blocks2.length,
       keptCount,
       foldedCount,
       droppedCount
@@ -26335,28 +26335,28 @@ ${fence}`;
     return longWords / words.length >= 0.6;
   }
   protectFencedCode(text) {
-    const blocks = /* @__PURE__ */ new Map();
+    const blocks2 = /* @__PURE__ */ new Map();
     const spans = this.findFences(text);
-    if (!spans.length) return { text, blocks };
+    if (!spans.length) return { text, blocks: blocks2 };
     let out = "";
     let cursor = 0;
     for (const span of spans) {
       out += text.slice(cursor, span.start);
-      const key = `__VANTA_FENCE_${blocks.size}__`;
-      blocks.set(key, span.text);
+      const key = `__VANTA_FENCE_${blocks2.size}__`;
+      blocks2.set(key, span.text);
       out += key;
       cursor = span.end;
     }
-    return { text: out + text.slice(cursor), blocks };
+    return { text: out + text.slice(cursor), blocks: blocks2 };
   }
   // Keys run __VANTA_FENCE_0__, __VANTA_FENCE_1__, ... and are replaced in that order. A key the text does not hold
   // replaces nothing, so go straight to the next key it holds; look again after each replacement (a fence body may
   // hold key-like text).
-  restoreProtected(text, blocks) {
+  restoreProtected(text, blocks2) {
     let restored = text;
-    for (let index = this.nextFenceKey(restored, 0, blocks.size); index >= 0; index = this.nextFenceKey(restored, index + 1, blocks.size)) {
+    for (let index = this.nextFenceKey(restored, 0, blocks2.size); index >= 0; index = this.nextFenceKey(restored, index + 1, blocks2.size)) {
       const key = `__VANTA_FENCE_${index}__`;
-      restored = restored.replaceAll(key, blocks.get(key) ?? "");
+      restored = restored.replaceAll(key, blocks2.get(key) ?? "");
     }
     return restored;
   }
@@ -26798,8 +26798,8 @@ ${fence}`;
       if (this.isCommitHash(match[1])) dropped.add(match[1].toLowerCase());
     }
     const pushed = [];
-    const logSource = hashSource.replace(/\b([0-9a-f]{7,40})\.\.\.?([0-9a-f]{7,40})(?=[ \t]+(\S+)[ \t]*->[ \t]*(\S+))/gi, (_range, _from, to, source2, target) => {
-      if (this.isCommitHash(to) && !this.isFetchedRef(source2, target)) pushed.unshift(to.toLowerCase());
+    const logSource = hashSource.replace(/\b([0-9a-f]{7,40})\.\.\.?([0-9a-f]{7,40})(?=[ \t]+(\S+)[ \t]*->[ \t]*(\S+))/gi, (_range, _from, to, source2, target2) => {
+      if (this.isCommitHash(to) && !this.isFetchedRef(source2, target2)) pushed.unshift(to.toLowerCase());
       return " ";
     });
     const created = this.createdHashes(logSource);
@@ -26823,8 +26823,8 @@ ${fence}`;
     return [...ordered.slice(0, room), ...labels].slice(0, 4);
   }
   /** The target of a fetch / pull update line: FETCH_HEAD or a remote-tracking ref (`origin/main`, `upstream/feat/x`, `<remote>/<source>`). */
-  isFetchedRef(source, target) {
-    const ref = target.replace(/["'),.;:}\]]+$/, "");
+  isFetchedRef(source, target2) {
+    const ref = target2.replace(/["'),.;:}\]]+$/, "");
     if (ref === "FETCH_HEAD" || /^(?:origin|upstream|refs\/remotes)\//.test(ref)) return true;
     const slash = ref.indexOf("/");
     return slash > 0 && ref.slice(slash + 1) === source;
@@ -27267,12 +27267,12 @@ ${CUT_NOTE}`;
 // src/output.ts
 import { existsSync as existsSync2, mkdirSync, readFileSync as readFileSync2, writeFileSync } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { isAbsolute as isAbsolute2, join as join2, relative as relative2, resolve } from "node:path";
+import { isAbsolute as isAbsolute2, join as join2, relative as relative2, resolve as resolve2 } from "node:path";
 
 // src/sessions.ts
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, isAbsolute, join, relative, sep } from "node:path";
+import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 // src/words.ts
 var USER_PREFIX = "User:\n";
@@ -27311,8 +27311,8 @@ var typedByUser = (entry) => {
   return typeof entry.turnOrigin !== "string" || TYPED_TURNS.has(entry.turnOrigin);
 };
 var pad = (n) => String(n).padStart(2, "0");
-var localTime = (stamp) => {
-  const d = typeof stamp === "string" ? new Date(stamp) : void 0;
+var localTime = (stamp3) => {
+  const d = typeof stamp3 === "string" ? new Date(stamp3) : void 0;
   if (!d || Number.isNaN(d.getTime())) return "";
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
@@ -27395,7 +27395,7 @@ var block = (message, index, total, withReply, whole) => [
 var intro = (total) => total === 0 ? `${HEADING}
 none found in this session.` : `${HEADING}
 Typed by the user, word for word, oldest first (${total} message${total === 1 ? "" : "s"}). Text from tasks, other sessions and the app is not in this list. Quote from here; don't reword it.`;
-var size = (blocks) => blocks.reduce((sum, text) => sum + cost(text) + 1, 0);
+var size = (blocks2) => blocks2.reduce((sum, text) => sum + cost(text) + 1, 0);
 var wordsPart = (messages, limit = TOTAL_TOKENS, lastReply = "") => {
   const total = messages.length;
   const head = intro(total);
@@ -27517,7 +27517,7 @@ var LIVE_MS = 10 * 60 * 1e3;
 var MESSAGE_START = /^[\s\S]{0,200}/u;
 var MATCH_LOOKBACK = 3;
 var TAIL = 8;
-var ID = /^[0-9a-f-]{36}$/i;
+var ID = /^(?:[0-9a-f-]{36}|ses_[A-Za-z0-9]+)$/i;
 var PLACEHOLDER = /^\$\{[^}]*\}$/;
 var AGAIN = "Ask the user which session to hand off, then call handoff_capsule again with its id and the same handoff_request.";
 var ASK = `Call find_sessions. ${AGAIN}`;
@@ -27586,32 +27586,91 @@ var byPath = (root, path) => {
   return path;
 };
 var pad2 = (n) => String(n).padStart(2, "0");
+var samePath = (a, b) => {
+  if (!a || !b) return false;
+  const flat = (path) => {
+    const full = resolve(path).replace(/[\\/]+$/, "");
+    return process.platform === "win32" ? full.toLowerCase() : full;
+  };
+  return flat(a) === flat(b);
+};
+var fromStore = (store, ref, opened) => ({
+  id: opened.id,
+  path: ref,
+  modified: opened.modified,
+  bytes: opened.bytes,
+  lastUserMessage: lastTyped(opened.lines) ?? "",
+  harness: store.name,
+  lines: opened.lines,
+  folder: opened.cwd
+});
+var SCAN = 40;
+var NEWEST_ALWAYS = 3;
+var listStoreSessions = (stores, projectDir, limit = DEFAULT_LIMIT) => {
+  const kept = [];
+  for (const store of stores) {
+    let mine = 0;
+    for (const file of store.files(SCAN)) {
+      if (mine >= limit) break;
+      const opened = store.open(file.ref);
+      if (!opened || !samePath(opened.cwd, projectDir)) continue;
+      const info = fromStore(store, file.ref, opened);
+      if (lastTyped(opened.lines) === void 0) continue;
+      kept.push(info);
+      mine += 1;
+    }
+  }
+  return kept.sort((a, b) => b.modified.getTime() - a.modified.getTime()).slice(0, limit);
+};
+var liveStoreSessions = (stores, now) => stores.flatMap((store) => store.files(SCAN).filter((file, index) => now.getTime() - file.mtime <= LIVE_MS || index < NEWEST_ALWAYS && !file.ref.toLowerCase().endsWith(".zst")).flatMap((file) => {
+  const opened = store.open(file.ref);
+  return opened ? [fromStore(store, file.ref, opened)] : [];
+}));
 var sessionLines = (sessions) => sessions.map((s) => {
   const d = s.modified;
   const when = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-  return `${s.id} | ${when} | ${s.lastUserMessage.replace(/\s+/g, " ").trim()}`;
+  return `${s.id} | ${when} | ${s.harness ? `${s.harness} | ` : ""}${s.lastUserMessage.replace(/\s+/g, " ").trim()}`;
 }).join("\n");
+var inStores = (stores, ref) => {
+  for (const store of stores) {
+    const found = ID.test(ref) ? store.byId(ref) : isAbsolute(ref) && store.owns(ref) ? ref : void 0;
+    const opened = found === void 0 ? void 0 : store.open(found);
+    if (found !== void 0 && opened) return fromStore(store, found, opened);
+  }
+  return void 0;
+};
 var resolveSession = (o) => {
-  if (!attempt(() => statSync(o.root).isDirectory())) throw new SessionError(`No Claude projects folder was found at ${o.root}. Check CLAUDE_CONFIG_DIR. ${ASK}`);
+  const stores = o.stores ?? [];
+  const hasRoot = attempt(() => statSync(o.root).isDirectory()) === true;
+  if (!hasRoot && !stores.some((store) => store.files(1).length > 0)) throw new SessionError(`No Claude projects folder was found at ${o.root}. Check CLAUDE_CONFIG_DIR. ${ASK}`);
   const ref = (o.ref ?? "").trim();
   if (ref !== "" && !PLACEHOLDER.test(ref)) {
+    const own3 = hasRoot && ID.test(ref) ? attempt(() => byId(o.root, ref)) : void 0;
+    const other = own3 === void 0 ? inStores(stores, ref) : void 0;
+    if (other) return other;
+    if (!hasRoot) throw new SessionError(`No session was found for "${ref}". ${ASK}`);
     let path;
-    if (ID.test(ref)) path = byId(o.root, ref);
+    if (ID.test(ref)) path = own3 ?? byId(o.root, ref);
     else if (isAbsolute(ref) && ref.endsWith(".jsonl")) path = byPath(o.root, ref);
     else throw new SessionError(`"${ref}" is neither a session id nor a full path to a .jsonl file. ${ASK}`);
     const read = readSession(path);
     if (!read) throw new SessionError(`The session file ${path} could not be read. ${ASK}`);
     return describe2(path, read.stat, lastTyped(read.lines) ?? "");
   }
-  const recent = listSessions(o.root, o.projectDir);
-  const matches = recent.filter((s) => {
+  const own2 = hasRoot ? listSessions(o.root, o.projectDir) : [];
+  const live = liveStoreSessions(stores, o.now);
+  const matches = [...own2, ...live].filter((s) => {
     if (o.now.getTime() - s.modified.getTime() > LIVE_MS) return false;
-    const lines2 = attempt(() => readLines(s.path));
+    const lines2 = s.lines ?? attempt(() => readLines(s.path));
     return lines2 !== void 0 && findRequest(lastHumanTurns(lines2, MATCH_LOOKBACK), o.message);
   });
+  const recent = [...own2, ...listStoreSessions(stores, o.projectDir)].sort((a, b) => b.modified.getTime() - a.modified.getTime()).slice(0, DEFAULT_LIMIT);
   if (matches.length === 1) return matches[0];
-  if (matches.length > 1) throw new SessionError(`${matches.length} sessions written in the last 10 minutes have this request:
-${sessionLines(matches)}
+  const here = matches.filter((s) => s.harness === void 0 || samePath(s.folder ?? "", o.projectDir));
+  if (here.length === 1) return here[0];
+  const unclear = here.length > 1 ? here : matches;
+  if (unclear.length > 1) throw new SessionError(`${unclear.length} sessions written in the last 10 minutes have this request:
+${sessionLines(unclear)}
 ${AGAIN}`);
   if (recent.length === 0) throw new SessionError(`No session of this project was found. ${ASK}`);
   throw new SessionError(`No session written in the last 10 minutes has this request. The newest sessions of this project:
@@ -27625,10 +27684,10 @@ var DEFAULT_DIR = ".handoff";
 var pad3 = (n) => String(n).padStart(2, "0");
 var resolveDir = (dir, projectDir, home) => {
   const tilde = /^~(?:[\\/]+(.*))?$/.exec(dir);
-  if (tilde) return resolve(home, tilde[1] ?? "");
+  if (tilde) return resolve2(home, tilde[1] ?? "");
   const drive = process.platform === "win32" && /^\/([a-z])(\/.*)?$/i.exec(dir);
-  if (drive) return resolve(`${drive[1].toUpperCase()}:${drive[2] ?? "/"}`);
-  return isAbsolute2(dir) ? dir : resolve(projectDir, dir);
+  if (drive) return resolve2(`${drive[1].toUpperCase()}:${drive[2] ?? "/"}`);
+  return isAbsolute2(dir) ? dir : resolve2(projectDir, dir);
 };
 var hasStarRule = (path) => {
   try {
@@ -27661,36 +27720,390 @@ var prepareOutput = (o) => {
     ignored = hasStarRule(rule);
   }
   const d = o.now;
-  const stamp = `${d.getFullYear()}-${pad3(d.getMonth() + 1)}-${pad3(d.getDate())}-${pad3(d.getHours())}${pad3(d.getMinutes())}`;
+  const stamp3 = `${d.getFullYear()}-${pad3(d.getMonth() + 1)}-${pad3(d.getDate())}-${pad3(d.getHours())}${pad3(d.getMinutes())}`;
   for (let n = 1; ; n += 1) {
-    const base = `${stamp}${n === 1 ? "" : `-${n}`}`;
+    const base = `${stamp3}${n === 1 ? "" : `-${n}`}`;
     const capsulePath = join2(folder, `${base}-capsule.md`);
     const handoffPath = join2(folder, `${base}-handoff.md`);
     if (!existsSync2(capsulePath) && !existsSync2(handoffPath)) return { capsulePath, handoffPath, ignored };
   }
 };
 
+// src/stores.ts
+import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync4, realpathSync as realpathSync2, statSync as statSync2 } from "node:fs";
+import { homedir as homedir3 } from "node:os";
+import { basename as basename3, dirname, isAbsolute as isAbsolute3, join as join3, relative as relative3, sep as sep2 } from "node:path";
+
+// src/codex.ts
+import { readFileSync as readFileSync3 } from "node:fs";
+import { basename as basename2 } from "node:path";
+import * as zlib from "node:zlib";
+var ROLLOUT = /^rollout-.*\.jsonl(?:\.zst)?$/i;
+var INJECTED = /^(?:<(?:environment_context|external_codex_apps_[a-z_]+|recommended_plugins|turn_aborted|image|goal_context|user_instructions|user_shell_command|subagent_notification)\b|# AGENTS\.md instructions\b|Warning: apply_patch was requested\b)/;
+var PATCH_FILE = /^\*\*\* (?:Add|Update|Delete) File: (.+)$/m;
+var isObject4 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var parse4 = (line) => {
+  try {
+    const value = JSON.parse(line);
+    return isObject4(value) ? value : void 0;
+  } catch {
+    return void 0;
+  }
+};
+var isCodexFile = (path) => ROLLOUT.test(basename2(path));
+var readCodexText = (path) => {
+  const raw = readFileSync3(path);
+  if (!path.toLowerCase().endsWith(".zst")) return raw.toString("utf8");
+  const unpack = zlib.zstdDecompressSync;
+  if (!unpack) throw Object.assign(new Error("This Codex session is packed (.zst), and this Node cannot unpack zstd. A newer Node can."), { code: "ERR_ZSTD_MISSING" });
+  return unpack(raw).toString("utf8");
+};
+var codexMeta = (text) => {
+  let start = 0;
+  for (let seen = 0; seen < 5 && start < text.length; seen += 1) {
+    let end = text.indexOf("\n", start);
+    if (end < 0) end = text.length;
+    const entry = parse4(text.slice(start, end));
+    start = end + 1;
+    if (entry?.type !== "session_meta" || !isObject4(entry.payload)) continue;
+    const p = entry.payload;
+    const id = typeof p.id === "string" ? p.id : typeof p.session_id === "string" ? p.session_id : "";
+    if (!id) return void 0;
+    const source = p.thread_source;
+    return { id, cwd: typeof p.cwd === "string" ? p.cwd : "", byUser: typeof source !== "string" || source === "user" };
+  }
+  return void 0;
+};
+var partsOf = (content) => Array.isArray(content) ? content.filter(isObject4) : [];
+var textOf = (content) => partsOf(content).map((part) => typeof part.text === "string" ? part.text : "").join("");
+var isImage = (part) => typeof part.type === "string" && part.type.includes("image");
+var typedLine = (timestamp, content) => {
+  const parts = partsOf(content);
+  const text = parts.filter((part) => typeof part.text === "string" && !isImage(part)).map((part) => String(part.text)).join("\n");
+  const images = parts.filter(isImage).length;
+  if (!text.trim() && images === 0) return void 0;
+  return JSON.stringify({
+    type: "user",
+    origin: { kind: "human" },
+    timestamp,
+    message: { role: "user", content: [...text.trim() ? [{ type: "text", text }] : [], ...Array.from({ length: images }, () => ({ type: "image" }))] }
+  });
+};
+var callName = (payload) => {
+  const name = typeof payload.name === "string" && payload.name ? payload.name : "tool";
+  const space = typeof payload.namespace === "string" ? payload.namespace.replace(/_+$/, "") : "";
+  return space ? `${space}__${name}` : name;
+};
+var callInput = (payload) => {
+  if (payload.type === "custom_tool_call") {
+    const input = typeof payload.input === "string" ? payload.input : "";
+    const file = PATCH_FILE.exec(input)?.[1];
+    return file ? { file_path: file.trim() } : { command: input };
+  }
+  const args = typeof payload.arguments === "string" ? parse4(payload.arguments) : void 0;
+  if (!args) return {};
+  for (const key of ["cmd", "command", "code", "chars"]) {
+    const value = args[key];
+    if (typeof value === "string" && value.trim()) return { command: value };
+    if (Array.isArray(value) && value.length) return { command: value.map(String).join(" ") };
+  }
+  for (const key of ["path", "file_path", "url", "query"]) {
+    if (typeof args[key] === "string") return { [key === "path" ? "file_path" : key]: args[key] };
+  }
+  return {};
+};
+var resultContent = (output) => {
+  if (typeof output === "string") return output;
+  return partsOf(output).map((part) => isImage(part) ? { type: "image" } : { type: "text", text: typeof part.text === "string" ? part.text : "" });
+};
+var codexToLines = (text) => {
+  const entries = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    const entry = parse4(line);
+    if (entry && isObject4(entry.payload)) entries.push(entry);
+  }
+  const payload = (entry) => entry.payload;
+  const hasRecords = entries.some((entry) => entry.type === "event_msg" && payload(entry).type === "item_completed" && isObject4(payload(entry).item) && payload(entry).item.type === "UserMessage");
+  const hasEvents = !hasRecords && entries.some((entry) => entry.type === "event_msg" && payload(entry).type === "user_message");
+  const out = [];
+  for (const entry of entries) {
+    const p = payload(entry);
+    const timestamp = entry.timestamp;
+    if (entry.type === "event_msg") {
+      if (hasRecords && p.type === "item_completed" && isObject4(p.item) && p.item.type === "UserMessage") {
+        const line = typedLine(timestamp, p.item.content);
+        if (line) out.push(line);
+      } else if (hasEvents && p.type === "user_message" && typeof p.message === "string") {
+        const line = typedLine(timestamp, [{ type: "text", text: p.message }]);
+        if (line) out.push(line);
+      }
+      continue;
+    }
+    if (entry.type !== "response_item") continue;
+    if (p.type === "message") {
+      if (p.role === "assistant") {
+        const said = textOf(p.content);
+        if (said.trim()) out.push(JSON.stringify({ type: "assistant", timestamp, message: { role: "assistant", content: [{ type: "text", text: said }] } }));
+      } else if (p.role === "user" && !hasRecords && !hasEvents) {
+        const meta2 = isObject4(p.internal_chat_message_metadata_passthrough) ? p.internal_chat_message_metadata_passthrough : {};
+        const marks = partsOf(meta2.content_item_metadata).map((item) => isObject4(item.provenance) ? item.provenance.type : void 0);
+        const typed = marks.length ? marks.every((mark) => mark === "user") : !INJECTED.test(textOf(p.content).trimStart());
+        const line = typed ? typedLine(timestamp, p.content) : void 0;
+        if (line) out.push(line);
+      }
+      continue;
+    }
+    if (p.type === "function_call" || p.type === "custom_tool_call") {
+      const id = typeof p.call_id === "string" ? p.call_id : "";
+      out.push(JSON.stringify({ type: "assistant", timestamp, message: { role: "assistant", content: [{ type: "tool_use", id, name: callName(p), input: callInput(p) }] } }));
+    } else if (p.type === "function_call_output" || p.type === "custom_tool_call_output") {
+      const id = typeof p.call_id === "string" ? p.call_id : "";
+      out.push(JSON.stringify({ type: "user", timestamp, message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: resultContent(p.output) }] } }));
+    }
+  }
+  return out;
+};
+
+// src/kilo.ts
+var WORKSPACE = /Current Workspace Directory \(([^)\n]+)\)/;
+var isObject5 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var list = (text) => {
+  try {
+    const value = JSON.parse(text);
+    return Array.isArray(value) ? value.filter(isObject5) : [];
+  } catch {
+    return [];
+  }
+};
+var stamp = (ts) => typeof ts === "number" && Number.isFinite(ts) ? new Date(ts).toISOString() : void 0;
+var blocks = (content) => Array.isArray(content) ? content.filter(isObject5) : typeof content === "string" ? [{ type: "text", text: content }] : [];
+var withTarget = (block2) => {
+  const input = isObject5(block2.input) ? block2.input : {};
+  return typeof input.path === "string" && input.file_path === void 0 ? { ...block2, input: { ...input, file_path: input.path } } : block2;
+};
+var kiloToLines = (api, ui) => {
+  const rows = [];
+  let order = 0;
+  let cwd = "";
+  const push = (ts, entry) => {
+    rows.push({ at: typeof ts === "number" ? ts : Number.MAX_SAFE_INTEGER, order: order += 1, line: JSON.stringify({ ...entry, timestamp: stamp(ts) }) });
+  };
+  for (const message of list(api)) {
+    const content = blocks(message.content);
+    if (message.role === "assistant") {
+      const kept = content.filter((block2) => block2.type === "text" || block2.type === "tool_use").map((block2) => block2.type === "tool_use" ? withTarget(block2) : block2);
+      if (kept.length) push(message.ts, { type: "assistant", message: { role: "assistant", content: kept } });
+      continue;
+    }
+    if (!cwd) {
+      for (const block2 of content) if (typeof block2.text === "string") cwd ||= WORKSPACE.exec(block2.text)?.[1]?.trim() ?? "";
+    }
+    const results = content.filter((block2) => block2.type === "tool_result");
+    if (results.length) push(message.ts, { type: "user", message: { role: "user", content: results } });
+  }
+  const shown2 = list(ui);
+  shown2.forEach((entry, index) => {
+    const typed = entry.type === "say" && (entry.say === "user_feedback" || index === 0 && entry.say === "text");
+    if (!typed) return;
+    const text = typeof entry.text === "string" ? entry.text : "";
+    const images = Array.isArray(entry.images) ? entry.images.length : 0;
+    if (!text.trim() && images === 0) return;
+    rows.push({
+      at: typeof entry.ts === "number" ? entry.ts : 0,
+      order: -1,
+      line: JSON.stringify({ type: "user", origin: { kind: "human" }, timestamp: stamp(entry.ts), message: { role: "user", content: [...text.trim() ? [{ type: "text", text }] : [], ...Array.from({ length: images }, () => ({ type: "image" }))] } })
+    });
+  });
+  rows.sort((a, b) => a.at - b.at || a.order - b.order);
+  return { lines: rows.map((row) => row.line), cwd };
+};
+
+// src/opencode.ts
+var isObject6 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var parse5 = (text) => {
+  try {
+    const value = typeof text === "string" ? JSON.parse(text) : void 0;
+    return isObject6(value) ? value : {};
+  } catch {
+    return {};
+  }
+};
+var openDatabase = (path) => {
+  try {
+    const sqlite = process.getBuiltinModule?.("node:sqlite");
+    return sqlite?.DatabaseSync ? new sqlite.DatabaseSync(path, { readOnly: true }) : void 0;
+  } catch {
+    return void 0;
+  }
+};
+var stamp2 = (ms) => typeof ms === "number" && Number.isFinite(ms) ? new Date(ms).toISOString() : void 0;
+var target = (input) => {
+  const given = isObject6(input) ? input : {};
+  return typeof given.filePath === "string" && given.file_path === void 0 ? { ...given, file_path: given.filePath } : given;
+};
+var openCodeSessions = (db, limit) => db.prepare("select id, time_updated from session where parent_id is null order by time_updated desc limit ?").all(limit).map((row) => ({ id: String(row.id), updated: Number(row.time_updated) }));
+var openCodeSession = (db, id) => {
+  const session = db.prepare("select directory, time_updated, parent_id from session where id = ?").get(id);
+  if (!session || session.parent_id) return void 0;
+  const parts = /* @__PURE__ */ new Map();
+  let bytes = 0;
+  for (const row of db.prepare("select message_id, data from part where session_id = ? order by time_created, id").all(id)) {
+    bytes += String(row.data).length;
+    const key = String(row.message_id);
+    if (!parts.has(key)) parts.set(key, []);
+    parts.get(key)?.push(parse5(row.data));
+  }
+  const lines2 = [];
+  for (const row of db.prepare("select id, data, time_created from message where session_id = ? order by time_created, id").all(id)) {
+    bytes += String(row.data).length;
+    const message = parse5(row.data);
+    const timestamp = stamp2(row.time_created);
+    const own2 = parts.get(String(row.id)) ?? [];
+    if (message.role === "user") {
+      const text = own2.filter((part) => part.type === "text" && part.synthetic !== true && part.ignored !== true && typeof part.text === "string").map((part) => String(part.text)).join("\n");
+      const images = own2.filter((part) => part.type === "file" && typeof part.mime === "string" && part.mime.startsWith("image/")).length;
+      if (!text.trim() && images === 0) continue;
+      lines2.push(JSON.stringify({ type: "user", origin: { kind: "human" }, timestamp, message: { role: "user", content: [...text.trim() ? [{ type: "text", text }] : [], ...Array.from({ length: images }, () => ({ type: "image" }))] } }));
+      continue;
+    }
+    if (message.role !== "assistant") continue;
+    for (const part of own2) {
+      if (part.type === "text" && typeof part.text === "string" && part.text.trim()) {
+        lines2.push(JSON.stringify({ type: "assistant", timestamp, message: { role: "assistant", content: [{ type: "text", text: part.text }] } }));
+      } else if (part.type === "tool") {
+        const state = isObject6(part.state) ? part.state : {};
+        const callId = typeof part.callID === "string" ? part.callID : "";
+        lines2.push(JSON.stringify({ type: "assistant", timestamp, message: { role: "assistant", content: [{ type: "tool_use", id: callId, name: typeof part.tool === "string" ? part.tool : "tool", input: target(state.input) }] } }));
+        const failed = state.status === "error";
+        const output = typeof state.output === "string" ? state.output : typeof state.error === "string" ? state.error : "";
+        lines2.push(JSON.stringify({ type: "user", timestamp, message: { role: "user", content: [{ type: "tool_result", tool_use_id: callId, content: output, ...failed && { is_error: true } }] } }));
+      }
+    }
+  }
+  return { lines: lines2, cwd: typeof session.directory === "string" ? session.directory : "", updated: Number(session.time_updated), bytes };
+};
+
+// src/stores.ts
+var attempt2 = (fn) => {
+  try {
+    return fn();
+  } catch {
+    return void 0;
+  }
+};
+var isInside2 = (root, file) => {
+  const rel = attempt2(() => relative3(realpathSync2(root), realpathSync2(file)));
+  return rel !== void 0 && rel !== "" && rel !== ".." && !rel.startsWith(`..${sep2}`) && !isAbsolute3(rel);
+};
+var walk = (folder, keep, depth) => {
+  const entries = attempt2(() => readdirSync2(folder, { withFileTypes: true })) ?? [];
+  return entries.flatMap((entry) => {
+    const path = join3(folder, entry.name);
+    if (entry.isDirectory()) return depth > 0 ? walk(path, keep, depth - 1) : [];
+    return entry.isFile() && keep(entry.name) ? [path] : [];
+  });
+};
+var newestFirst = (paths, limit) => paths.map((path) => ({ ref: path, mtime: attempt2(() => statSync2(path).mtimeMs) ?? 0 })).sort((a, b) => b.mtime - a.mtime).slice(0, limit);
+var codexStore = (env, home) => {
+  const root = join3(env.CODEX_HOME || join3(home, ".codex"), "sessions");
+  const all = () => walk(root, (name) => isCodexFile(name), 4);
+  return {
+    name: "Codex",
+    root,
+    files: (limit) => newestFirst(all(), limit),
+    open: (ref) => attempt2(() => {
+      if (!isInside2(root, ref)) return void 0;
+      const text = readCodexText(ref);
+      const meta2 = codexMeta(text);
+      if (!meta2 || !meta2.byUser) return void 0;
+      const stat = statSync2(ref);
+      const stamps = [...text.slice(-8192).matchAll(/"timestamp":"([^"]+)"/g)];
+      const written = new Date(stamps.at(-1)?.[1] ?? "");
+      const modified = Number.isNaN(written.getTime()) || written < stat.mtime ? stat.mtime : written;
+      return { id: meta2.id, cwd: meta2.cwd, lines: codexToLines(text), modified, bytes: stat.size };
+    }),
+    byId: (id) => all().find((path) => path.toLowerCase().includes(id.toLowerCase())),
+    owns: (path) => isCodexFile(path) && isInside2(root, path)
+  };
+};
+var KILO_FILE = "api_conversation_history.json";
+var vsCodeStorage = (env, home) => {
+  if (process.platform === "win32") return join3(home, "AppData", "Roaming", "Code", "User", "globalStorage");
+  if (process.platform === "darwin") return join3(home, "Library", "Application Support", "Code", "User", "globalStorage");
+  return join3(env.XDG_CONFIG_HOME || join3(home, ".config"), "Code", "User", "globalStorage");
+};
+var kiloStore = (env, home) => {
+  const root = join3(vsCodeStorage(env, home), "kilocode.kilo-code", "tasks");
+  const fileOf = (task) => join3(root, task, KILO_FILE);
+  return {
+    name: "Kilo Code",
+    root,
+    files: (limit) => newestFirst((attempt2(() => readdirSync2(root, { withFileTypes: true })) ?? []).filter((entry) => entry.isDirectory()).map((entry) => fileOf(entry.name)).filter((path) => existsSync3(path)), limit),
+    open: (ref) => attempt2(() => {
+      if (!isInside2(root, ref)) return void 0;
+      const folder = dirname(ref);
+      const { lines: lines2, cwd } = kiloToLines(readFileSync4(ref, "utf8"), attempt2(() => readFileSync4(join3(folder, "ui_messages.json"), "utf8")) ?? "[]");
+      const stat = statSync2(ref);
+      return { id: basename3(folder), cwd, lines: lines2, modified: stat.mtime, bytes: stat.size };
+    }),
+    byId: (id) => existsSync3(fileOf(id)) ? fileOf(id) : void 0,
+    owns: (path) => basename3(path) === KILO_FILE && isInside2(root, path)
+  };
+};
+var openCodeStore = (env, home) => {
+  const root = join3(env.XDG_DATA_HOME || join3(home, ".local", "share"), "opencode");
+  const file = join3(root, "opencode.db");
+  const use = (work) => {
+    if (!existsSync3(file)) return void 0;
+    const db = openDatabase(file);
+    if (!db) return void 0;
+    try {
+      return work(db);
+    } catch {
+      return void 0;
+    } finally {
+      db.close();
+    }
+  };
+  const idOf = (ref) => ref.slice(ref.lastIndexOf("#") + 1);
+  return {
+    name: "OpenCode",
+    root,
+    files: (limit) => use((db) => openCodeSessions(db, limit).map((session) => ({ ref: `${file}#${session.id}`, mtime: session.updated }))) ?? [],
+    open: (ref) => use((db) => {
+      const session = openCodeSession(db, idOf(ref));
+      return session && { id: idOf(ref), cwd: session.cwd, lines: session.lines, modified: new Date(session.updated), bytes: session.bytes };
+    }),
+    byId: (id) => use((db) => openCodeSession(db, id) ? `${file}#${id}` : void 0),
+    owns: () => false
+    // a session here has no file of its own to point at
+  };
+};
+var otherStores = (env, home = homedir3()) => [codexStore(env, home), kiloStore(env, home), openCodeStore(env, home)];
+
 // src/tools.ts
 var MB = 1024 * 1024;
 var TOO_SHORT = "Write the handoff from what you know of the conversation, and tell the user it was written without a capsule. Don't run this tool for this session again.";
 var findSessions = (ctx) => {
-  const sessions = listSessions(projectsRoot(ctx.env), ctx.projectDir);
-  return sessions.length === 0 ? `No Claude Code sessions were found for ${ctx.projectDir}. Ask the user for the session file.` : sessionLines(sessions);
+  const sessions = [...listSessions(projectsRoot(ctx.env), ctx.projectDir), ...listStoreSessions(ctx.stores ?? otherStores(ctx.env), ctx.projectDir)].sort((a, b) => b.modified.getTime() - a.modified.getTime()).slice(0, 10);
+  return sessions.length === 0 ? `No sessions were found for ${ctx.projectDir}. Ask the user for the session file.` : sessionLines(sessions);
 };
 var handoffCapsule = async (args, ctx) => {
-  const info = resolveSession({ ref: args.session, message: args.handoff_request, root: projectsRoot(ctx.env), projectDir: ctx.projectDir, now: ctx.now });
-  const all = readLines(info.path);
+  const info = resolveSession({ ref: args.session, message: args.handoff_request, root: projectsRoot(ctx.env), projectDir: ctx.projectDir, now: ctx.now, stores: ctx.stores ?? otherStores(ctx.env) });
+  const all = info.lines ?? readLines(info.path);
+  const agent = info.harness ? `${info.harness}, ` : "";
   const keep = args.only_handoff === false;
   const { lines: lines2, found, removed } = keep ? { lines: all, found: false, removed: /* @__PURE__ */ new Set() } : leaveOutRequest(all, args.handoff_request);
   const started = performance.now();
   const result = await makeCapsule(lines2.join("\n"));
   const ms = Math.round(performance.now() - started);
-  const size2 = (statSync2(info.path).size / MB).toFixed(1);
+  const size2 = (info.bytes / MB).toFixed(1);
   const out = prepareOutput({ dir: args.output_dir, projectDir: ctx.projectDir, now: ctx.now });
   const git = `kept out of git: ${out.ignored ? "yes" : "not by HANDOFF, check this folder"}`;
   const words = readWords(all, removed);
   if (!result) {
-    return ["capsule: none, this session is too short to shrink", `write the handoff to: ${out.handoffPath}`, `session: ${info.id} (${size2} MB)`, git, "", TOO_SHORT].join("\n");
+    return ["capsule: none, this session is too short to shrink", `write the handoff to: ${out.handoffPath}`, `session: ${info.id} (${agent}${size2} MB)`, git, "", TOO_SHORT].join("\n");
   }
   try {
     writeFileSync2(out.capsulePath, `${result.compressed}
@@ -27698,13 +28111,13 @@ var handoffCapsule = async (args, ctx) => {
 ${fullWords(words.messages, words.lastReply)}
 `.toWellFormed(), { flag: "wx", mode: 384 });
   } catch {
-    throw new SessionError(`The capsule could not be written to the folder ${dirname(out.capsulePath)}. ${OTHER_FOLDER}`);
+    throw new SessionError(`The capsule could not be written to the folder ${dirname2(out.capsulePath)}. ${OTHER_FOLDER}`);
   }
   const request = keep ? "kept, it asked for more than the handoff" : found ? "left out" : "not found in the file, nothing left out; WHERE IT STOPPED may show the request itself";
   return [
     `capsule: ${out.capsulePath}`,
     `write the handoff to: ${out.handoffPath}`,
-    `session: ${info.id} (${size2} MB, shrunk to ${result.compressed.length} characters in ${ms} ms)`,
+    `session: ${info.id} (${agent}${size2} MB, shrunk to ${result.compressed.length} characters in ${ms} ms)`,
     `handoff request: ${request}`,
     git,
     "",
@@ -27725,14 +28138,14 @@ var toAnswer = async (work) => {
 };
 
 // src/main.ts
-var VERSION2 = "1.1.0";
+var VERSION2 = "1.2.0";
 var context2 = () => ({ env: process.env, projectDir: process.env.CLAUDE_PROJECT_DIR || process.cwd(), now: /* @__PURE__ */ new Date() });
 var make = () => {
   const server = new McpServer({ name: "vantacore", version: VERSION2 });
   server.registerTool("handoff_capsule", {
-    description: "Shrinks a Claude Code session file into a VantaCore capsule on this machine, saves it, and returns the parts needed to write a handoff. Use it instead of reading the session file.",
+    description: "Shrinks the session file of a coding agent (Claude Code, Codex, Kilo Code or OpenCode) into a VantaCore capsule on this machine, saves it, and returns the parts needed to write a handoff. Use it instead of reading the session file.",
     inputSchema: object({
-      session: string2().optional().describe("Session id, or the full path of a .jsonl file. Leave out to use the current session."),
+      session: string2().optional().describe("Session id, or the full path of the session file. Leave out to use the current session."),
       handoff_request: string2().describe("The user message that asked for the handoff, or said yes to it, word for word. The first 300 characters are enough. When you call again, pass the same one, not the user's answer."),
       only_handoff: boolean2().optional().describe("false when that message also asked for other work. Default true."),
       output_dir: string2().optional().describe("A folder for the files, if the user named one. Default: .handoff in the user's project.")
@@ -27740,7 +28153,7 @@ var make = () => {
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
   }, (args) => toAnswer(() => handoffCapsule(args, context2())));
   server.registerTool("find_sessions", {
-    description: "Lists this project's newest Claude Code sessions with the last user message of each, to pick one when the session id is unknown.",
+    description: "Lists this project's newest sessions with the last user message of each, to pick one when the session id is unknown.",
     inputSchema: object({}),
     annotations: { readOnlyHint: true, openWorldHint: false }
   }, () => toAnswer(() => findSessions(context2())));
