@@ -1,7 +1,7 @@
 {
   "package": "vantacore-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": "https://github.com/Vullki/VantaCore",
-  "commit": "9e35e9ccaa27e360c8b5a47b9f59360264047e71",
-  "sha256": "bd9f07f31ef62ff29ef2c6480f07b1830d435fad63696879c84c745856c17af8"
+  "commit": "4cd89767d8f78fa1cac00893a6bee74e3a2c443b",
+  "sha256": "2f4432aa97b3d486ed2899cc7b23e6b6d6aa1492da53968dd0cc95d792c83110"
 }

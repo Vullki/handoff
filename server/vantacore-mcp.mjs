@@ -27725,7 +27725,7 @@ var toAnswer = async (work) => {
 };
 
 // src/main.ts
-var VERSION2 = "1.0.0";
+var VERSION2 = "1.1.0";
 var context2 = () => ({ env: process.env, projectDir: process.env.CLAUDE_PROJECT_DIR || process.cwd(), now: /* @__PURE__ */ new Date() });
 var make = () => {
   const server = new McpServer({ name: "vantacore", version: VERSION2 });
